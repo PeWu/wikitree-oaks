@@ -27,6 +27,15 @@ importers:
         specifier: ^0.1.2
         version: 0.1.2
 
+  plugins/generational-stats-oaks:
+    dependencies:
+      '@oaksjs/plugin':
+        specifier: ^0.1.2
+        version: 0.1.2
+      wikitree-bridge:
+        specifier: workspace:*
+        version: link:../../packages/wikitree-bridge
+
   plugins/lineage-matrix-oaks:
     dependencies:
       '@oaksjs/plugin':

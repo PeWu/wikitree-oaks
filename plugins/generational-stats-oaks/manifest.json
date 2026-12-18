@@ -1,0 +1,20 @@
+{
+  "id": "generational-stats-oaks",
+  "title": "Generational Statistics",
+  "description": "Generational demographics table ported from wikitree/wikitree-dynamic-tree: analyzes ancestors or descendants by generation with profile completeness, pedigree collapse, birth-year ranges, marriage ages, generation lengths, lifespans, children and siblings averages, sortable drill-down lists, and SVG/PNG/print exports.",
+  "author": "Przemek Wiech (ported from wikitree/wikitree-dynamic-tree)",
+  "homepageUrl": "https://github.com/PeWu/wikitree-oaks/tree/main/plugins/generational-stats-oaks",
+  "protocolVersion": "1",
+  "networkAccess": [],
+  "supportedFormats": ["wikitree"],
+  "capabilities": {
+    "queries": ["getAncestors", "getDescendants", "getPeople"],
+    "requiresCompleteDataset": false
+  },
+  "locales": {
+    "pl": {
+      "title": "Statystyki pokoleniowe",
+      "description": "Tabela demografii pokoleniowej przeniesiona z wikitree/wikitree-dynamic-tree: analizuje przodków lub potomków według pokoleń (kompletność profili, załamanie rodowodu, zakresy lat urodzenia, wiek ślubu, długość pokolenia, długość życia, średnia liczba dzieci i rodzeństwa), z sortowalnym podglądem osób oraz eksportem do SVG, PNG i druku."
+    }
+  }
+}

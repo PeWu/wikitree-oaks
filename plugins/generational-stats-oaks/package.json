@@ -1,0 +1,23 @@
+{
+  "name": "generational-stats-oaks",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/PeWu/wikitree-oaks.git",
+    "directory": "plugins/generational-stats-oaks"
+  },
+  "scripts": {
+    "dev": "oaks dev",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "build": "oaks pack --entry src/index.ts --out dist/plugin.js --manifest manifest.json --manifest-out dist/manifest.json",
+    "validate": "oaks validate --manifest dist/manifest.json"
+  },
+  "dependencies": {
+    "@oaksjs/plugin": "^0.1.2",
+    "wikitree-bridge": "workspace:*"
+  }
+}
