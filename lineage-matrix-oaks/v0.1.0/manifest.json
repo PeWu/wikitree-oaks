@@ -1,0 +1,42 @@
+{
+  "id": "lineage-matrix-oaks",
+  "title": "Lineage Matrix",
+  "description": "Orthogonal descendant matrix ported from wikitree/wikitree-dynamic-tree: displays generations interleaved with union columns (parent diamonds, spouse circles, child stars), hover lineage-path highlighting, click-to-refocus, zoom/pan, and SVG/PNG/print exports.",
+  "author": "Przemek Wiech (ported from wikitree/wikitree-dynamic-tree)",
+  "homepageUrl": "https://github.com/PeWu/wikitree-oaks/tree/main/plugins/lineage-matrix-oaks",
+  "protocolVersion": "1",
+  "networkAccess": [],
+  "supportedFormats": [
+    "wikitree"
+  ],
+  "capabilities": {
+    "queries": [
+      "getDescendants",
+      "getPeople"
+    ],
+    "requiresCompleteDataset": false
+  },
+  "locales": {
+    "pl": {
+      "title": "Macierz potomków",
+      "description": "Ortogonalna macierz potomków przeniesiona z wikitree/wikitree-dynamic-tree: wyświetla pokolenia przeplatane kolumnami związków (romby rodziców, koła małżonków, gwiazdki dzieci), podświetlanie ścieżki pokrewieństwa po najechaniu, kliknięcie zmieniające korzeń, powiększanie/przesuwanie oraz eksport do SVG, PNG i druku."
+    }
+  },
+  "version": "0.1.0",
+  "license": "MIT",
+  "repositoryUrl": "https://github.com/PeWu/wikitree-oaks",
+  "readme": "Orthogonal **Lineage Matrix** visualization ported from **[wikitree/wikitree-dynamic-tree](https://github.com/wikitree/wikitree-dynamic-tree)** (MIT) to run offline inside any OAKS v1 host.\n\n### Highlights\n\n- **Generations × Unions grid:** Each generation occupies a column, connected across union columns by elbow connectors, parent diamonds (**◆**), spouse circles (**●**), and child stars (**★**).\n- **Interactive lineage highlighting:** Hover any person to illuminate their complete ancestor trail up to the root and all direct descendants below.\n- **Click to select or re-root:** Click any person to select them, click a parent diamond (**◆**) or double-click a person to make them the starting ancestor, or jump upward to a parent when viewing a leaf profile.\n- **Works on any OAKS data source:** Runs natively on WikiTree sources and automatically converts GEDCOM, GEDZIP, Hub, and Simple datasets offline with zero network egress.\n- **Exports:** Publication-ready **SVG**, **PNG**, and printable HTML layouts.",
+  "changelog": [
+    {
+      "version": "0.1.0",
+      "date": "2026-12-17",
+      "changes": [
+        "Initial standalone OAKS v1 release ported from WikiTree's Lineage Matrix view",
+        "Supports 2–10 descendant generations, interleaved union columns (parent diamonds, spouse circles, child stars), hover lineage-path highlighting, parent quick-jump bar for leaf roots, drag-pan/zoom controls, light/dark themes, EN/PL localization, and SVG/PNG/printable HTML exports"
+      ]
+    }
+  ],
+  "releaseDate": "2026-12-17",
+  "bundleUrl": "https://pewu.github.io/wikitree-oaks/lineage-matrix-oaks/v0.1.0/plugin.js",
+  "sha256": "fd94d9e85e57984b0aa052fd6fbc3e953e549c18541947acf4182dabac01b5a4"
+}
