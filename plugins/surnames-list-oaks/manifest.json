@@ -1,0 +1,20 @@
+{
+  "id": "surnames-list-oaks",
+  "title": "Surnames List",
+  "description": "Paternal and maternal ancestor surnames matrix ported from wikitree/wikitree-dynamic-tree: displays surnames by generation, scales and highlights each unique surname on its first appearance, cross-highlights repeated surnames on hover, and exports SVG/PNG/print reports.",
+  "author": "Przemek Wiech (ported from wikitree/wikitree-dynamic-tree)",
+  "homepageUrl": "https://github.com/PeWu/wikitree-oaks/tree/main/plugins/surnames-list-oaks",
+  "protocolVersion": "1",
+  "networkAccess": [],
+  "supportedFormats": ["wikitree"],
+  "capabilities": {
+    "queries": ["getAncestors", "getPeople"],
+    "requiresCompleteDataset": false
+  },
+  "locales": {
+    "pl": {
+      "title": "Lista nazwisk",
+      "description": "Zestawienie nazwisk przodków ze strony ojca i matki przeniesione z wikitree/wikitree-dynamic-tree: wyświetla nazwiska według pokoleń, wyróżnia każde unikalne nazwisko przy pierwszym wystąpieniu, podświetla powtórzenia po najechaniu oraz eksportuje do SVG, PNG i druku."
+    }
+  }
+}

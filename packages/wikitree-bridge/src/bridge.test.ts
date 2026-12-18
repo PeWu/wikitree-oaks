@@ -1,0 +1,224 @@
+import { describe, expect, it, vi } from 'vitest';
+import type { OaksPluginContext } from '@oaksjs/plugin';
+import type { WikiTreeData, WikiTreePerson } from '@oaksjs/plugin/types';
+import {
+  createWikiTreeBridge,
+  formatWikiTreeDate,
+  formatWikiTreeName,
+  normalizeWikiTreePerson,
+  ViewError,
+} from './index.js';
+
+function createMockDataset(): Record<string, WikiTreePerson> {
+  const jan: WikiTreePerson = {
+    Id: 101,
+    Name: 'I1',
+    FirstName: 'Jan',
+    LastNameAtBirth: 'Kowalski',
+    LastNameCurrent: 'Kowalski',
+    Gender: 'Male',
+    BirthDate: '1920-05-14',
+    DeathDate: '1998-11-02',
+    BirthLocation: 'Kraków, Poland',
+  };
+  const maria: WikiTreePerson = {
+    Id: 102,
+    Name: 'I2',
+    FirstName: 'Maria',
+    LastNameAtBirth: 'Nowak',
+    LastNameCurrent: 'Kowalska',
+    Gender: 'Female',
+    BirthDate: '1924-03-01',
+    DeathDate: '2005-00-00',
+  };
+  const piotr: WikiTreePerson = {
+    Id: 103,
+    Name: 'I3',
+    FirstName: 'Piotr',
+    LastNameAtBirth: 'Kowalski',
+    LastNameCurrent: 'Kowalski',
+    Gender: 'Male',
+    BirthDate: '1950-07-20',
+    Father: 101,
+    Mother: 102,
+    IsLiving: 1,
+  };
+
+  return {
+    I1: {
+      ...jan,
+      Spouses: { '102': { ...maria, marriage_date: '1948-06-12' } },
+      Children: { '103': { ...piotr } },
+    },
+    I2: {
+      ...maria,
+      Spouses: { '101': { ...jan, marriage_date: '1948-06-12' } },
+      Children: { '103': { ...piotr } },
+    },
+    I3: {
+      ...piotr,
+      Parents: { '101': { ...jan }, '102': { ...maria } },
+    },
+  };
+}
+
+function createMockContext(dataset: Record<string, WikiTreePerson>) {
+  const setRootPerson = vi.fn();
+  const selectPerson = vi.fn();
+  const getPeople = vi.fn(async (params: { ids: string[] }) => {
+    const people = params.ids
+      .map((id) => dataset[id])
+      .filter((p): p is WikiTreePerson => Boolean(p));
+    return { format: 'wikitree' as const, data: { people } as WikiTreeData, complete: false };
+  });
+  const getDescendants = vi.fn(async (params: { personId: string }) => {
+    const people =
+      params.personId === 'I1' || params.personId === 'I2'
+        ? [dataset.I1!, dataset.I3!]
+        : dataset[params.personId]
+          ? [dataset[params.personId]!]
+          : [];
+    return { format: 'wikitree' as const, data: { people } as WikiTreeData, complete: false };
+  });
+  const getAncestors = vi.fn(async (params: { personId: string }) => {
+    const people =
+      params.personId === 'I3'
+        ? [dataset.I3!, dataset.I1!, dataset.I2!]
+        : dataset[params.personId]
+          ? [dataset[params.personId]!]
+          : [];
+    return { format: 'wikitree' as const, data: { people } as WikiTreeData, complete: false };
+  });
+
+  const ctx = {
+    getPeople,
+    getDescendants,
+    getAncestors,
+    setRootPerson,
+    selectPerson,
+    getMedia: vi.fn(async () => ({ mimeType: 'image/png', data: new ArrayBuffer(0) })),
+  } as unknown as OaksPluginContext<'wikitree'>;
+
+  return { ctx, setRootPerson, selectPerson, getPeople, getDescendants, getAncestors };
+}
+
+describe('wikitree-bridge', () => {
+  it('normalizes missing WikiTree derived fields safely', () => {
+    const p = normalizeWikiTreePerson({
+      Id: 42,
+      Name: 'I42',
+      FirstName: 'Anna',
+      LastNameAtBirth: 'Zielińska',
+      Gender: 'Female',
+      BirthDate: '1935-08-00',
+    });
+
+    expect(p.ShortName).toBe('Anna Zielińska');
+    expect(p.BirthName).toBe('Anna Zielińska');
+    expect(p.Privacy).toBe(60);
+    expect(p.DeathDate).toBe('0000-00-00');
+    expect(p.BirthDateDecade).toBe('1930s');
+    expect(p.DeathDateDecade).toBe('unknown');
+    expect(p.Father).toBe(0);
+    expect(p.Mother).toBe(0);
+    expect(p.DataStatus.BirthDate).toBe('certain');
+  });
+
+  it('formats WikiTree dates and complete names cleanly', () => {
+    const p = normalizeWikiTreePerson({
+      Id: 1,
+      Name: 'I1',
+      Prefix: 'Dr.',
+      FirstName: 'Marie',
+      MiddleName: 'Salomea',
+      LastNameAtBirth: 'Skłodowska',
+      LastNameCurrent: 'Curie',
+      BirthDate: '1867-11-07',
+      DeathDate: '1934-00-00',
+      DataStatus: { BirthDate: 'certain', DeathDate: 'guess' },
+    });
+
+    expect(formatWikiTreeDate(p, 'BirthDate')).toBe('7 Nov 1867');
+    expect(formatWikiTreeDate(p, 'BirthDate', { formatString: 'YYYY-MM-DD' })).toBe('1867-11-07');
+    expect(formatWikiTreeDate(p, 'DeathDate', { statusFormat: 'words' })).toBe('about 1934');
+    expect(formatWikiTreeName(p)).toBe('Dr. Marie Salomea (Skłodowska) Curie');
+  });
+
+  it('resolves numeric Ids from nested spouses back to canonical OAKS IDs', async () => {
+    const dataset = createMockDataset();
+    const { ctx, getPeople, getDescendants } = createMockContext(dataset);
+    const bridge = createWikiTreeBridge(ctx);
+
+    const rootNumericId = await bridge.resolveNumericRootId('I1');
+    expect(rootNumericId).toBe('101');
+
+    // Fetch descendants by numeric Id (just like LineageMatrixView)
+    const [status, resultByKey, people] = await bridge.WikiTreeAPI.getPeople(
+      'LineageMatrix',
+      [rootNumericId],
+      ['Id', 'Name', 'Derived.ShortName', 'Spouses'],
+      { descendants: 3, limit: 1000 },
+    );
+
+    expect(status).toBe('');
+    expect(getDescendants).toHaveBeenCalledWith({ personId: 'I1', generations: 3 });
+    expect(resultByKey['101']?.Name).toBe('I1');
+    expect(people['101']?.ShortName).toBe('Jan Kowalski');
+    expect(people['103']?.ShortName).toBe('Piotr Kowalski');
+
+    // Now request spouse by numeric ID '102' (which was discovered inside I1.Spouses!)
+    const [spStatus, , spouses] = await bridge.WikiTreeAPI.getPeople(
+      'LineageMatrix',
+      ['102'],
+      ['Id', 'Name', 'Derived.ShortName'],
+    );
+    expect(spStatus).toBe('');
+    expect(getPeople).toHaveBeenLastCalledWith(expect.objectContaining({ ids: ['I2'], depth: 0 }));
+    expect(spouses['102']?.ShortName).toBe('Maria Kowalska');
+  });
+
+  it('routes wtViewRegistry navigation and selection back to OAKS person IDs', async () => {
+    const dataset = createMockDataset();
+    const { ctx, setRootPerson, selectPerson } = createMockContext(dataset);
+    const onStatus = vi.fn();
+    const bridge = createWikiTreeBridge(ctx, { onStatus });
+
+    await bridge.resolveNumericRootId('I1');
+    bridge.wtViewRegistry.updatePerson('101');
+    bridge.wtViewRegistry.selectPerson(101);
+    bridge.wtViewRegistry.showWarning('Test warning');
+
+    expect(setRootPerson).toHaveBeenCalledWith('I1');
+    expect(selectPerson).toHaveBeenCalledWith('I1');
+    expect(onStatus).toHaveBeenCalledWith('warning', 'Test warning');
+  });
+
+  it('supports postToAPI, in-memory cookies, globals install/uninstall, and offline errors', async () => {
+    const dataset = createMockDataset();
+    const { ctx } = createMockContext(dataset);
+    const bridge = createWikiTreeBridge(ctx);
+
+    const res = (await bridge.WikiTreeAPI.postToAPI({
+      action: 'getPerson',
+      key: 'I3',
+    })) as Array<{ status: string; person?: { ShortName: string } }>;
+    expect(res[0]?.status).toBe('');
+    expect(res[0]?.person?.ShortName).toBe('Piotr Kowalski');
+
+    await expect(bridge.WikiTreeAPI.postToAPI({ action: 'getWatchlist' })).rejects.toBeInstanceOf(
+      ViewError,
+    );
+
+    bridge.WikiTreeAPI.cookie('wt_pref', 'compact');
+    expect(bridge.WikiTreeAPI.cookie('wt_pref')).toBe('compact');
+    bridge.WikiTreeAPI.cookie('wt_pref', null);
+    expect(bridge.WikiTreeAPI.cookie('wt_pref')).toBeNull();
+
+    const target: Record<string, unknown> = {};
+    bridge.installGlobals(target);
+    expect(target.WikiTreeAPI).toBe(bridge.WikiTreeAPI);
+    expect(target.wtViewRegistry).toBe(bridge.wtViewRegistry);
+    bridge.destroy();
+    expect(target.WikiTreeAPI).toBeUndefined();
+  });
+});
