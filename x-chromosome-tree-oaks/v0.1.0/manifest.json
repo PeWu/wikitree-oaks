@@ -1,0 +1,43 @@
+{
+  "id": "x-chromosome-tree-oaks",
+  "title": "X-Chromosome Tree",
+  "description": "X-DNA inheritance ancestor chart ported from wikitree/wikitree-dynamic-tree: displays only biological X-chromosome ancestors (Fibonacci pedigree), supports Theoretical Probability and Random Recombination Simulation modes with color-coded chromosome bars, crossover markers, hover segment tracing, zoom/pan, and SVG/PNG/print exports.",
+  "author": "Przemek Wiech (ported from wikitree/wikitree-dynamic-tree)",
+  "homepageUrl": "https://github.com/PeWu/wikitree-oaks/tree/main/plugins/x-chromosome-tree-oaks",
+  "protocolVersion": "1",
+  "networkAccess": [],
+  "supportedFormats": [
+    "wikitree"
+  ],
+  "capabilities": {
+    "queries": [
+      "getAncestors",
+      "getPeople"
+    ],
+    "requiresCompleteDataset": false
+  },
+  "locales": {
+    "pl": {
+      "title": "Drzewo chromosomu X",
+      "description": "Wykres dziedziczenia chromosomu X przeniesiony z wikitree/wikitree-dynamic-tree: wyświetla wyłącznie biologicznych przodków przekazujących chromosom X (rodowód Fibonacciego), obsługuje tryb prawdopodobieństwa i losowej symulacji rekombinacji z kolorowymi paskami chromosomów, znacznikami rekombinacji, podświetlaniem segmentów oraz eksportem do SVG, PNG i druku.",
+      "readme": "Interaktywne **Drzewo dziedziczenia chromosomu X** przeniesione z **[wikitree/wikitree-dynamic-tree](https://github.com/wikitree/wikitree-dynamic-tree)** (`views/xTree`, MIT) dla środowisk OAKS v1 działających offline.\n\n### Najważniejsze funkcje\n\n- **Biologiczny rodowód X-DNA:** Automatycznie filtruje wyłącznie przodków przekazujących chromosom X w zależności od płci osoby głównej (1 chromosom X u mężczyzn od matki; 2 chromosomy X u kobiet od obojga rodziców, bez przekazywania z ojca na syna).\n- **Tryb drzewa prawdopodobieństwa:** Pokazuje teoretyczne udziały przy rekombinacji 50/50 u matki w każdym pokoleniu.\n- **Tryb symulacji losowej:** Generuje losowe punkty rekombinacji (oznaczone na czerwono) z przyciskiem **Losuj ponownie**.\n- **Interaktywna nawigacja:** Najedź na przodka, aby podświetlić jego segmenty u potomków, kliknij, aby wyświetlić szczegóły i zaznaczyć osobę, lub kliknij dwukrotnie, aby ustawić ją jako osobę główną.\n- **Eksport:** Gotowe do publikacji wykresy **SVG**, **PNG** oraz widok do druku (HTML)."
+    }
+  },
+  "version": "0.1.0",
+  "license": "MIT",
+  "repositoryUrl": "https://github.com/PeWu/wikitree-oaks",
+  "readme": "Interactive **X-Chromosome Inheritance Tree** ported from **[wikitree/wikitree-dynamic-tree](https://github.com/wikitree/wikitree-dynamic-tree)** (`views/xTree`, MIT) to run offline inside any OAKS v1 host.\n\n### Highlights\n\n- **Biological X-DNA pedigree:** Automatically filters to X-chromosome ancestors based on the root person's sex (1 X chromosome for males via mother; 2 X chromosomes for females via both parents, with no father-to-son X transmission).\n- **Probability Tree mode:** Displays exact theoretical 50/50 maternal recombination shares flowing down to the root.\n- **Random Simulation mode:** Generates realistic crossover breakpoints (marked in red) with a one-click **Randomize** button to illustrate genetic randomness.\n- **Interactive exploration:** Hover any ancestor to trace their color segments in descendants, click to inspect details and select, or double-click to re-root on any ancestor.\n- **Exports:** Publication-ready **SVG**, **PNG**, and printable HTML charts.",
+  "changelog": [
+    {
+      "version": "0.1.0",
+      "date": "2026-12-21",
+      "changes": [
+        "Initial standalone OAKS v1 release ported from WikiTree's X-Chromosome Tree view (`views/xTree`)",
+        "Supports Theoretical Probability and Random Recombination Simulation modes (2–7 generations), optional unknown ancestor slots, hover segment tracing, ancestor detail card, vector-sharp zoom and drag-pan, light/dark themes, EN/PL localization, and SVG/PNG/printable HTML exports"
+      ]
+    }
+  ],
+  "releaseDate": "2026-12-21",
+  "bundleUrl": "https://pewu.github.io/wikitree-oaks/x-chromosome-tree-oaks/v0.1.0/plugin.js",
+  "sha256": "8d6a17016a8bc6840d6658b4f8ee6bb0c9c9e20f981136b8164b8d7302864f5f"
+}
