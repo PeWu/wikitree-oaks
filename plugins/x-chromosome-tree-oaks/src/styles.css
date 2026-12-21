@@ -1,0 +1,308 @@
+/* X-Chromosome Tree — OAKS v1 Plugin Styles */
+
+:root {
+  --xt-bg: #ffffff;
+  --xt-surface: #f8fafc;
+  --xt-surface-alt: #f1f5f9;
+  --xt-text: #0f172a;
+  --xt-muted: #64748b;
+  --xt-border: #cbd5e1;
+  --xt-accent: #0369a1;
+  --xt-sel-border: #2563eb;
+  --xt-mat: #db2777;
+  --xt-pat: #2563eb;
+  --xt-recomb: #ef4444;
+  --xt-toolbar-bg: rgba(255, 255, 255, 0.94);
+  --xt-shadow: 0 2px 12px rgba(15, 23, 42, 0.12);
+}
+
+[data-theme='dark'] {
+  --xt-bg: #0f172a;
+  --xt-surface: #1e293b;
+  --xt-surface-alt: #172033;
+  --xt-text: #f1f5f9;
+  --xt-muted: #94a3b8;
+  --xt-border: #334155;
+  --xt-accent: #38bdf8;
+  --xt-sel-border: #38bdf8;
+  --xt-mat: #f472b6;
+  --xt-pat: #60a5fa;
+  --xt-recomb: #f87171;
+  --xt-toolbar-bg: rgba(30, 41, 59, 0.94);
+  --xt-shadow: 0 2px 14px rgba(0, 0, 0, 0.45);
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--xt-bg);
+  color: var(--xt-text);
+  font-family:
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    Roboto,
+    sans-serif;
+  font-size: 13px;
+}
+
+.xt-root {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.xt-infobar {
+  flex: 0 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 14px;
+  padding: 6px 14px;
+  background: var(--xt-surface);
+  border-bottom: 1px solid var(--xt-border);
+}
+
+.xt-infobar-left {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  min-width: 0;
+}
+
+.xt-subtitle {
+  font-size: 11.5px;
+  color: var(--xt-muted);
+}
+
+.xt-rand-btn {
+  padding: 3px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--xt-accent);
+  background: var(--xt-bg);
+  color: var(--xt-accent);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.xt-rand-btn:hover {
+  background: var(--xt-accent);
+  color: #ffffff;
+}
+
+.xt-legend {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  font-size: 11.5px;
+  color: var(--xt-muted);
+}
+
+.xt-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+
+.xt-swatch {
+  display: inline-block;
+  width: 14px;
+  height: 3px;
+  border-radius: 2px;
+}
+
+.xt-swatch.is-mat {
+  background: var(--xt-mat);
+}
+.xt-swatch.is-pat {
+  background: var(--xt-pat);
+}
+.xt-swatch.is-recomb {
+  width: 3px;
+  height: 12px;
+  background: var(--xt-recomb);
+}
+
+.xt-scroller {
+  position: relative;
+  flex: 1 1 auto;
+  overflow: auto;
+  padding: 12px;
+  cursor: grab;
+  user-select: none;
+}
+
+.xt-scroller.is-panning {
+  cursor: grabbing;
+}
+
+.xt-stage {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  min-width: max-content;
+}
+
+.xt-svg {
+  display: block;
+}
+
+.xt-node.is-known {
+  cursor: pointer;
+}
+
+.xt-node.is-known:hover > rect:first-child {
+  stroke: var(--xt-accent);
+  stroke-width: 2;
+}
+
+.xt-node.is-selected > rect:first-child {
+  stroke: var(--xt-sel-border);
+  stroke-width: 2.2;
+}
+
+.xt-svg.is-tracing .xt-seg {
+  opacity: 0.22;
+}
+
+.xt-svg.is-tracing .xt-seg.is-traced {
+  opacity: 1;
+  stroke: var(--xt-text);
+  stroke-width: 1.4;
+}
+
+/* Detail Popover Card */
+.xt-detail {
+  position: absolute;
+  left: 14px;
+  bottom: 14px;
+  max-width: 300px;
+  padding: 10px 12px;
+  border-radius: 9px;
+  background: var(--xt-toolbar-bg);
+  border: 1px solid var(--xt-border);
+  box-shadow: var(--xt-shadow);
+  z-index: 12;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.xt-detail-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.xt-detail-name {
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 700;
+}
+
+.xt-detail-meta {
+  font-size: 11.5px;
+  color: var(--xt-muted);
+}
+
+.xt-detail-actions {
+  display: flex;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.xt-detail-btn {
+  padding: 4px 9px;
+  border-radius: 5px;
+  border: 1px solid var(--xt-border);
+  background: var(--xt-bg);
+  color: var(--xt-text);
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.xt-detail-btn.is-primary {
+  border-color: var(--xt-accent);
+  color: var(--xt-accent);
+}
+
+.xt-detail-btn.is-primary:hover {
+  background: var(--xt-accent);
+  color: #ffffff;
+}
+
+/* Floating Zoom Toolbar */
+.xt-toolbar {
+  position: absolute;
+  right: 14px;
+  bottom: 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+  border-radius: 8px;
+  background: var(--xt-toolbar-bg);
+  border: 1px solid var(--xt-border);
+  box-shadow: var(--xt-shadow);
+  z-index: 10;
+}
+
+.xt-toolbar-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  height: 26px;
+  padding: 0 6px;
+  border: none;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--xt-text);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.xt-toolbar-btn:hover {
+  background: var(--xt-surface-alt);
+}
+
+.xt-zoom-label {
+  min-width: 40px;
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+  color: var(--xt-muted);
+}
+
+.xt-empty {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  text-align: center;
+  font-size: 14px;
+  color: var(--xt-muted);
+  pointer-events: none;
+}

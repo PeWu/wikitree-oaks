@@ -9,8 +9,8 @@ importers:
   .:
     devDependencies:
       '@oaksjs/devtools':
-        specifier: ^0.2.1
-        version: 0.2.1
+        specifier: ^0.3.0
+        version: 0.3.1
       prettier:
         specifier: ^3.5.3
         version: 3.10.3
@@ -50,6 +50,15 @@ importers:
       '@oaksjs/plugin':
         specifier: ^0.1.2
         version: 0.1.2
+      wikitree-bridge:
+        specifier: workspace:*
+        version: link:../../packages/wikitree-bridge
+
+  plugins/x-chromosome-tree-oaks:
+    dependencies:
+      '@oaksjs/plugin':
+        specifier: ^0.1.3
+        version: 0.1.5
       wikitree-bridge:
         specifier: workspace:*
         version: link:../../packages/wikitree-bridge
@@ -374,13 +383,16 @@ packages:
   '@oaksjs/datasource@0.2.3':
     resolution: {integrity: sha512-6JcLAIo5bXeUahW8MymN9U+6PPHyowTm9FBJZvLouC2jOvN3UkaJFLDs1dlT0rbYMbz7WJFx5NJ7VcZOKnXaHw==}
 
-  '@oaksjs/devtools@0.2.1':
-    resolution: {integrity: sha512-W0zhStFH5rgO6WvX8q/7ymXVEfzHIlUlKEulSFj6a9jSH6LGd6e9ejxwl1A2vlWMkSB20YWym6dmeBmS5Dcg9g==}
+  '@oaksjs/devtools@0.3.1':
+    resolution: {integrity: sha512-maiZgpdX2Wxl3HUD4kSXda5Bc3fE09oLtA4MbUyKUrc5ClPeH4TqwkjgzzDVhJmeVi+8xPLtJJdV3FGq4cDMrA==}
     engines: {node: '>=20'}
     hasBin: true
 
   '@oaksjs/plugin@0.1.2':
     resolution: {integrity: sha512-K89vkqEJMbzf3woGRGKDrSaacU4P5fw0IlbgCyNpa15CxJIQT/aJFe/IW0gh9fqM14DWzzC5OtBG8QcewAMksg==}
+
+  '@oaksjs/plugin@0.1.5':
+    resolution: {integrity: sha512-UGd09rOC8oofSn15HwvNDUw5BSI05W37AgfqwLJyGIrLVgu8aeEx1ilKx/ydwX3uCj/syUNFvkuBfTbDEv9aXA==}
 
   '@oaksjs/shell@0.2.1':
     resolution: {integrity: sha512-FLL6sEDjh8A+Im+VblY8MA/f+aWABNNYtNPW1NDK7eu0GDp1gSwbo5/lFqcuscgHvd0GXT+oWzW5f2wLbmhcVw==}
@@ -964,7 +976,7 @@ snapshots:
       '@oaksjs/shell': 0.2.1
       fflate: 0.8.4
 
-  '@oaksjs/devtools@0.2.1':
+  '@oaksjs/devtools@0.3.1':
     dependencies:
       '@oaksjs/datasource': 0.2.3
       '@oaksjs/plugin': 0.1.2
@@ -972,6 +984,8 @@ snapshots:
       esbuild: 0.25.12
 
   '@oaksjs/plugin@0.1.2': {}
+
+  '@oaksjs/plugin@0.1.5': {}
 
   '@oaksjs/shell@0.2.1':
     dependencies:

@@ -11,6 +11,7 @@ All plugins run natively on WikiTree data sources and automatically work on GEDC
 | [Lineage Matrix](plugins/lineage-matrix-oaks/README.md)              | `lineage-matrix-oaks`     | https://pewu.github.io/wikitree-oaks/lineage-matrix-oaks/v0.1.0/manifest.json     |
 | [Surnames List](plugins/surnames-list-oaks/README.md)                | `surnames-list-oaks`      | https://pewu.github.io/wikitree-oaks/surnames-list-oaks/v0.1.0/manifest.json      |
 | [Generational Statistics](plugins/generational-stats-oaks/README.md) | `generational-stats-oaks` | https://pewu.github.io/wikitree-oaks/generational-stats-oaks/v0.1.0/manifest.json |
+| [X-Chromosome Tree](plugins/x-chromosome-tree-oaks/README.md)        | `x-chromosome-tree-oaks`  | https://pewu.github.io/wikitree-oaks/x-chromosome-tree-oaks/v0.1.0/manifest.json  |
 
 ## Development
 

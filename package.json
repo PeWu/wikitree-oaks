@@ -18,7 +18,7 @@
     "format:check": "prettier --check ."
   },
   "devDependencies": {
-    "@oaksjs/devtools": "^0.2.1",
+    "@oaksjs/devtools": "^0.3.0",
     "prettier": "^3.5.3",
     "typescript": "^5.8.3",
     "vitest": "^3.2.4"

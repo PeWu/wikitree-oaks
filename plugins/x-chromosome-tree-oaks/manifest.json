@@ -1,0 +1,20 @@
+{
+  "id": "x-chromosome-tree-oaks",
+  "title": "X-Chromosome Tree",
+  "description": "X-DNA inheritance ancestor chart ported from wikitree/wikitree-dynamic-tree: displays only biological X-chromosome ancestors (Fibonacci pedigree), supports Theoretical Probability and Random Recombination Simulation modes with color-coded chromosome bars, crossover markers, hover segment tracing, zoom/pan, and SVG/PNG/print exports.",
+  "author": "Przemek Wiech (ported from wikitree/wikitree-dynamic-tree)",
+  "homepageUrl": "https://github.com/PeWu/wikitree-oaks/tree/main/plugins/x-chromosome-tree-oaks",
+  "protocolVersion": "1",
+  "networkAccess": [],
+  "supportedFormats": ["wikitree"],
+  "capabilities": {
+    "queries": ["getAncestors", "getPeople"],
+    "requiresCompleteDataset": false
+  },
+  "locales": {
+    "pl": {
+      "title": "Drzewo chromosomu X",
+      "description": "Wykres dziedziczenia chromosomu X przeniesiony z wikitree/wikitree-dynamic-tree: wyświetla wyłącznie biologicznych przodków przekazujących chromosom X (rodowód Fibonacciego), obsługuje tryb prawdopodobieństwa i losowej symulacji rekombinacji z kolorowymi paskami chromosomów, znacznikami rekombinacji, podświetlaniem segmentów oraz eksportem do SVG, PNG i druku."
+    }
+  }
+}
