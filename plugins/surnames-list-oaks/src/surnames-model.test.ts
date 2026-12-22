@@ -93,3 +93,24 @@ describe('Surnames List', () => {
     expect(pl.summary(7, 11)).toBe('7 unikalnych nazwisk · 11 znanych profili');
   });
 });
+
+it('counts distinct profiles and groups only recorded surnames', () => {
+  const profiles = [
+    { Id: 1, Name: 'I1', FirstName: 'Given', Father: 2, Mother: 3 },
+    { Id: 2, Name: 'I2', Father: 4 },
+    { Id: 3, Name: 'I3', LastNameAtBirth: '  ', LastNameCurrent: ' Lee ', Father: 4 },
+    { Id: 4, Name: 'I4', LastNameAtBirth: 'Lee' },
+  ];
+  const model = buildSurnamesModel(
+    new Map(profiles.map((p) => [p.Id, normalizeWikiTreePerson(p)])),
+    1,
+    4,
+  );
+  expect(model.knownCount).toBe(4);
+  expect(model.uniqueSurnames).toEqual([expect.objectContaining({ surname: 'Lee', count: 3 })]);
+  for (const show of [true, false]) {
+    const svg = renderSurnamesToSvg(model, show, 'light', getMessages('en'));
+    expect(svg).toContain('[?]');
+    expect(svg).not.toContain('I2');
+  }
+});

@@ -6,51 +6,55 @@
  */
 /// <reference types="@oaksjs/plugin/assets" />
 
-import { createPlugin } from '@oaksjs/plugin';
+import type { OaksPluginCallbacks } from '@oaksjs/plugin';
+import { autoMountPlugin } from '@oaksjs/plugin/helpers';
 import { XTreeController } from './controller.js';
 import { buildSettingsSchema } from './settings.js';
 
-let controller: XTreeController | null = null;
+export function createXTreePluginCallbacks(): OaksPluginCallbacks<'wikitree'> {
+  let controller: XTreeController | null = null;
 
-createPlugin<'wikitree'>({
-  async onInit(init, ctx) {
-    controller = new XTreeController(init, ctx);
-    await controller.mount();
-    return {
-      settingsSchema: buildSettingsSchema(init.locale),
-      supportedExports: ['svg', 'png', 'print-html'],
-    };
-  },
+  return {
+    onInit(init, ctx) {
+      controller = new XTreeController(init, ctx);
+      controller.mount();
+      return {
+        settingsSchema: buildSettingsSchema(init.locale),
+        supportedExports: ['svg', 'png', 'print-html'],
+      };
+    },
 
-  async onRootPersonChange(personId) {
-    await controller?.setRoot(personId);
-  },
+    onRootPersonChange(personId) {
+      void controller?.setRoot(personId);
+    },
 
-  onSelectedPersonChange(personId) {
-    controller?.setSelected(personId);
-  },
+    onSelectedPersonChange(personId) {
+      controller?.setSelected(personId);
+    },
 
-  async onSettingsChange(settings) {
-    await controller?.updateSettings(settings);
-  },
+    onSettingsChange(settings) {
+      void controller?.updateSettings(settings);
+    },
 
-  onThemeChange(theme) {
-    controller?.setTheme(theme);
-  },
+    onThemeChange(theme) {
+      controller?.setTheme(theme);
+    },
 
-  onLocaleChange(locale) {
-    controller?.setLocale(locale);
-  },
+    onLocaleChange(locale) {
+      controller?.setLocale(locale);
+    },
 
-  async onExport(format, options) {
-    if (!controller) {
-      throw new Error('Plugin not initialized');
-    }
-    return controller.handleExport(format, options);
-  },
+    async onExport(format, options) {
+      if (!controller) {
+        throw new Error('Plugin not initialized');
+      }
+      return controller.handleExport(format, options);
+    },
 
-  onDestroy() {
-    controller?.destroy();
-    controller = null;
-  },
-});
+    onDestroy() {
+      controller?.destroy();
+      controller = null;
+    },
+  };
+}
+autoMountPlugin(createXTreePluginCallbacks);

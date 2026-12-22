@@ -1,3 +1,4 @@
+import { annotateSvg, checkRasterSize } from 'wikitree-bridge';
 /**
  * Standalone vector SVG, high-DPI PNG, and printable HTML export pipeline
  * for the Lineage Matrix plugin.
@@ -20,6 +21,7 @@ export interface ExportSvgOptions {
 export interface ExportMatrixParams {
   layout: LineageMatrixLayout;
   people: ReadonlyMap<string, NormalizedWikiTreePerson>;
+  notice?: string;
   rootOaksId: string | null;
   rootNumericId: string | null;
   theme: ThemeMode;
@@ -45,7 +47,7 @@ export function renderMatrixToSvg(
   const gridLineColor = isDark ? '#334155' : '#cbd5e1';
   const connectorColor = isDark ? '#e2e8f0' : '#0f172a';
   const textColor = isDark ? '#f1f5f9' : '#0f172a';
-  const mutedColor = isDark ? '#94a3b8' : '#64748b';
+  const mutedColor = isDark ? '#94a3b8' : '#475569';
   const maleColor = isDark ? '#60a5fa' : '#2563eb';
   const femaleColor = isDark ? '#f472b6' : '#db2777';
 
@@ -177,7 +179,7 @@ export function renderMatrixToSvg(
     if (cell.kind === 'parent') {
       const r = 4.5;
       svgParts.push(
-        `<polygon points="${cx},${cy - r} ${cx + r},${cy} ${cx},${cy + r} ${cx - r},${cy}" fill="${connectorColor}"/>`,
+        `<polygon aria-label="${escapeXml(cell.label ?? '')}" points="${cx},${cy - r} ${cx + r},${cy} ${cx},${cy + r} ${cx - r},${cy}" fill="${connectorColor}"/>`,
       );
     } else if (cell.kind === 'spouse') {
       svgParts.push(`<circle cx="${cx}" cy="${cy}" r="4.2" fill="${connectorColor}"/>`);
@@ -211,7 +213,7 @@ export async function exportLineageMatrix(
           ? '#0f172a'
           : '#ffffff';
 
-  const svg = renderMatrixToSvg(params.layout, params.people, {
+  const chart = renderMatrixToSvg(params.layout, params.people, {
     theme: exportTheme,
     showYears: params.showYears,
     compact: params.compact,
@@ -220,6 +222,7 @@ export async function exportLineageMatrix(
     backgroundColor: bgColor,
   });
 
+  const svg = annotateSvg(chart, params.notice);
   const safeBase = (params.rootOaksId || 'lineage-matrix').replace(/[^a-zA-Z0-9_-]+/g, '_');
 
   if (format === 'svg') {
@@ -237,6 +240,7 @@ export async function exportLineageMatrix(
       typeof options?.scale === 'number' && Number.isFinite(options.scale) && options.scale > 0
         ? options.scale
         : 2;
+    checkRasterSize(svgEl, scale);
     const pngBuffer = await svgToPngArrayBuffer(svgEl, {
       scale,
       backgroundColor: bgColor,
@@ -254,7 +258,7 @@ export async function exportLineageMatrix(
       ? getPersonLabel(params.people, params.rootNumericId)
       : params.messages.title;
     const html = `<!DOCTYPE html>
-<html lang="en">
+<html lang="${params.messages.lang}">
 <head>
   <meta charset="utf-8" />
   <title>${escapeHtml(`${params.messages.title} — ${rootName}`)}</title>

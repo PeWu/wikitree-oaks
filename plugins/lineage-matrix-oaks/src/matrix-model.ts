@@ -222,7 +222,7 @@ function getUnions(
     return !otherParent || otherParent === '0';
   });
 
-  if (children.length && (!spouses.size || (spouses.size > 1 && hasUnassignedChildren))) {
+  if (hasUnassignedChildren) {
     spouses.set('', null);
   }
 
@@ -236,7 +236,7 @@ function getUnions(
           ? String(child.Mother || '')
           : String(child.Father || '');
       const validOther = otherParent && otherParent !== '0' ? otherParent : '';
-      return validOther ? spouseId === validOther : !spouseId || spouses.size === 1;
+      return spouseId === validOther;
     }),
   }));
 }

@@ -12,7 +12,13 @@ import type {
   SettingsValues,
   ThemeMode,
 } from '@oaksjs/plugin';
-import { createRenderController, injectStyle, isCancelledError } from '@oaksjs/plugin/helpers';
+import { ViewChrome, ViewScope } from 'wikitree-bridge';
+import {
+  applyOaksTheme,
+  createRenderController,
+  injectStyle,
+  isCancelledError,
+} from '@oaksjs/plugin/helpers';
 import {
   createWikiTreeBridge,
   type NormalizedWikiTreePerson,
@@ -57,6 +63,15 @@ type DrillSortKey =
 export class StatsController {
   private readonly ctx: OaksPluginContext<'wikitree'>;
   private readonly bridge: WikiTreeOaksBridge;
+  private scope = new ViewScope();
+  private readonly chrome = new ViewChrome();
+  private style?: HTMLStyleElement;
+  private get notice() {
+    return this.scope.notice(this.messages.lang);
+  }
+  private refreshChrome() {
+    this.chrome.update(this.messages, this.notice, this.selectedOaksId, this.currentRootOaksId);
+  }
   private readonly renderCtrl = createRenderController();
 
   private bodyEl!: HTMLElement;
@@ -87,11 +102,15 @@ export class StatsController {
   }
 
   /** Injects styles, mounts DOM chrome, and fetches the initial genealogy neighborhood. */
-  async mount(): Promise<void> {
-    injectStyle(stylesCss, 'generational-stats-oaks-styles');
-    document.documentElement.dataset.theme = this.theme;
+  mount(): void {
+    this.style = injectStyle(stylesCss, 'generational-stats-oaks-styles');
+    applyOaksTheme(this.theme);
     this.buildShell();
-    await this.loadData();
+    this.chrome.mount(() => {
+      if (this.selectedOaksId) this.ctx.setRootPerson(this.selectedOaksId);
+    });
+    this.refreshChrome();
+    void this.loadData();
   }
 
   /** Switches the root person and reloads generational statistics. */
@@ -104,6 +123,7 @@ export class StatsController {
   /** Highlights the selected person inside the drill-down table if open. */
   setSelected(personId: string | null): void {
     this.selectedOaksId = personId;
+    this.refreshChrome();
     this.syncSelectedRows();
   }
 
@@ -126,12 +146,13 @@ export class StatsController {
   /** Updates the active light/dark theme attribute. */
   setTheme(theme: ThemeMode): void {
     this.theme = theme === 'dark' ? 'dark' : 'light';
-    document.documentElement.dataset.theme = this.theme;
+    applyOaksTheme(this.theme);
   }
 
   /** Switches UI language, pushes an updated settings schema, and re-renders labels. */
   setLocale(locale: string): void {
     this.messages = getMessages(locale);
+    this.refreshChrome();
     this.ctx.setSettingsSchema(buildSettingsSchema(locale));
     if (this.currentRootNumericId && this.people.size > 0) {
       this.recomputeAndRender();
@@ -149,6 +170,7 @@ export class StatsController {
       {
         report: this.report,
         rootOaksId: this.currentRootOaksId,
+        notice: this.notice,
         theme: this.theme,
         messages: this.messages,
       },
@@ -162,10 +184,12 @@ export class StatsController {
     this.destroyed = true;
     this.renderCtrl.cancel();
     this.bridge.destroy();
+    this.style?.remove();
+    this.chrome.destroy();
   }
 
   private buildShell(): void {
-    const mountTarget = document.getElementById('app') ?? document.body;
+    const mountTarget = document.getElementById('app')!;
     const root = document.createElement('section');
     root.className = 'st-root';
     root.setAttribute('aria-label', this.messages.title);
@@ -192,11 +216,15 @@ export class StatsController {
   }
 
   private async loadData(): Promise<void> {
-    const { isCurrent } = this.renderCtrl.begin();
+    const { isCurrent, signal } = this.renderCtrl.begin();
+    const scope = new ViewScope();
+    this.scope = scope;
+    this.bridge.clearCache();
+    this.people.clear();
+    this.report = null;
+    this.currentRootNumericId = null;
+    this.refreshChrome();
     if (!this.currentRootOaksId) {
-      this.people.clear();
-      this.report = null;
-      this.currentRootNumericId = null;
       this.showEmpty(this.messages.emptyNoRoot);
       return;
     }
@@ -204,17 +232,24 @@ export class StatsController {
     this.showEmpty(this.messages.loading);
 
     try {
-      const rootNumStr = await this.bridge.resolveNumericRootId(this.currentRootOaksId);
+      const rootNumStr = await this.bridge.resolveNumericRootId(
+        this.currentRootOaksId,
+        signal,
+        scope,
+      );
       if (!isCurrent() || this.destroyed) return;
 
-      const reqDepth = this.settings.generations; // Fetch +1 gen for outer children/siblings counts
-      const [, , peopleRecord] = await this.bridge.WikiTreeAPI.getPeople(
+      const reqDepth =
+        this.settings.mode === 'ancestors'
+          ? this.settings.generations - 1
+          : this.settings.generations;
+      const { people: peopleRecord } = await this.bridge.getScopedPeople(
         APP_ID,
         [rootNumStr],
         PROFILE_FIELDS,
         this.settings.mode === 'ancestors'
-          ? { ancestors: reqDepth, limit: 2000 }
-          : { descendants: reqDepth, limit: 2000 },
+          ? { signal, scope, ancestors: reqDepth, limit: 2000 }
+          : { signal, scope, descendants: reqDepth, limit: 2000 },
       );
       if (!isCurrent() || this.destroyed) return;
 
@@ -226,27 +261,41 @@ export class StatsController {
       };
       addAll(peopleRecord);
 
-      // If including siblings in ancestor mode, fetch any sibling profiles not yet loaded
-      if (this.settings.mode === 'ancestors' && this.settings.includeSiblings) {
-        const missingSibIds: string[] = [];
-        for (const p of loaded.values()) {
-          if (p.Siblings) {
-            for (const sib of Object.values(p.Siblings)) {
-              if (sib.Id > 0 && !loaded.has(sib.Id)) {
-                missingSibIds.push(String(sib.Id));
+      // A scoped ancestor response is not evidence of a childless family.
+      // Expand only the original cohort, not every newly encountered relative.
+      if (this.settings.mode === 'ancestors') {
+        const ids = [...new Set([...loaded.values()].map((p) => p.Name))];
+        if (ids.length > 500) scope.clipped = true;
+        for (let i = 0; i < Math.min(ids.length, 500); i += 50) {
+          try {
+            const { people, byKey } = await this.bridge.getScopedPeople(
+              APP_ID,
+              ids.slice(i, i + 50),
+              PROFILE_FIELDS,
+              { signal, scope, nuclear: 1, limit: 2000 },
+            );
+            if (!isCurrent() || this.destroyed) return;
+            if (Object.values(byKey).some((r) => r.status)) scope.missingRelatives = true;
+            for (const person of Object.values(people)) {
+              for (const relative of [
+                person,
+                ...Object.values(person.Children ?? {}),
+                ...Object.values(person.Siblings ?? {}),
+              ]) {
+                if (!relative.Id) continue;
+                if (!loaded.has(relative.Id) && loaded.size >= 2000) {
+                  scope.clipped = true;
+                  continue;
+                }
+                if (relative === person || !loaded.has(relative.Id))
+                  loaded.set(relative.Id, relative);
               }
             }
+          } catch {
+            if (signal.aborted || !isCurrent()) return;
+            scope.missingRelatives = true;
+            break;
           }
-        }
-        if (missingSibIds.length > 0) {
-          const [, , sibs] = await this.bridge.WikiTreeAPI.getPeople(
-            APP_ID,
-            missingSibIds.slice(0, 500),
-            PROFILE_FIELDS,
-            { limit: 500 },
-          );
-          if (!isCurrent() || this.destroyed) return;
-          addAll(sibs);
         }
       }
 
@@ -255,10 +304,11 @@ export class StatsController {
       }
 
       const rootNum = Number(rootNumStr);
-      const resolvedRootNum = loaded.has(rootNum) ? rootNum : loaded.values().next().value!.Id;
+      if (!loaded.has(rootNum)) throw new Error('Missing requested root');
 
       this.people = loaded;
-      this.currentRootNumericId = resolvedRootNum;
+      this.currentRootNumericId = rootNum;
+      this.refreshChrome();
       this.hideEmpty();
       this.recomputeAndRender();
     } catch (err) {
@@ -266,6 +316,7 @@ export class StatsController {
       this.people.clear();
       this.report = null;
       this.bodyEl.replaceChildren();
+      this.refreshChrome();
       this.hideEmpty();
       const errBox = document.createElement('div');
       errBox.className = 'st-error';
@@ -277,6 +328,7 @@ export class StatsController {
   private recomputeAndRender(): void {
     if (this.currentRootNumericId === null || this.people.size === 0) return;
     this.report = computeGenerationalStats({
+      incompleteRelatives: this.scope.incomplete,
       people: this.people,
       rootNumericId: this.currentRootNumericId,
       maxGenerations: this.settings.generations,
@@ -330,6 +382,16 @@ export class StatsController {
         btn.className = 'st-card-link';
         btn.textContent = `${rec.displayName} (${this.messages.yearsOld(rec.age.annotatedAge)})`;
         btn.addEventListener('click', () => this.selectOaksPerson(rec.oaksId));
+        btn.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            if (!e.repeat && rec.oaksId !== this.currentRootOaksId)
+              this.ctx.setRootPerson(rec.oaksId);
+          }
+        });
+        btn.addEventListener('dblclick', () => {
+          if (rec.oaksId !== this.currentRootOaksId) this.ctx.setRootPerson(rec.oaksId);
+        });
         card.append(btn);
       } else {
         const v = document.createElement('span');
@@ -504,8 +566,16 @@ export class StatsController {
       const th = document.createElement('th');
       th.className = 'st-sort-th';
       const arrow = this.drillSortKey === c.key ? (this.drillSortAsc ? ' ▲' : ' ▼') : '';
-      th.textContent = `${c.label}${arrow}`;
-      th.addEventListener('click', () => {
+      const sort = document.createElement('button');
+      sort.type = 'button';
+      sort.dataset.sort = c.key;
+      sort.textContent = `${c.label}${arrow}`;
+      th.append(sort);
+      th.setAttribute(
+        'aria-sort',
+        this.drillSortKey === c.key ? (this.drillSortAsc ? 'ascending' : 'descending') : 'none',
+      );
+      sort.addEventListener('click', () => {
         if (this.drillSortKey === c.key) {
           this.drillSortAsc = !this.drillSortAsc;
         } else {
@@ -513,6 +583,7 @@ export class StatsController {
           this.drillSortAsc = true;
         }
         this.renderReport();
+        this.bodyEl.querySelector<HTMLButtonElement>(`[data-sort="${c.key}"]`)?.focus();
       });
       headRow.append(th);
     }
@@ -533,6 +604,16 @@ export class StatsController {
       nameBtn.className = 'st-person-btn';
       nameBtn.textContent = `${entry.isDuplicate ? '* ' : ''}${entry.displayName}`;
       nameBtn.addEventListener('click', () => this.selectOaksPerson(entry.oaksId));
+      nameBtn.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter') {
+          event.preventDefault();
+          if (!event.repeat && entry.oaksId !== this.currentRootOaksId)
+            this.ctx.setRootPerson(entry.oaksId);
+        }
+      });
+      nameBtn.addEventListener('dblclick', () => {
+        if (entry.oaksId !== this.currentRootOaksId) this.ctx.setRootPerson(entry.oaksId);
+      });
       tdName.append(nameBtn);
 
       if (entry.oaksId !== this.currentRootOaksId) {
@@ -540,12 +621,10 @@ export class StatsController {
         focusBtn.type = 'button';
         focusBtn.className = 'st-focus-mini';
         focusBtn.title = this.messages.focusPerson;
+        focusBtn.setAttribute('aria-label', focusBtn.title);
         focusBtn.textContent = '◎';
         focusBtn.addEventListener('click', () => {
-          this.currentRootOaksId = entry.oaksId;
-          this.openDrillDegree = null;
           this.ctx.setRootPerson(entry.oaksId);
-          void this.loadData();
         });
         tdName.append(focusBtn);
       }
@@ -556,8 +635,8 @@ export class StatsController {
         entry.marriage.display || '—',
         entry.ageAtDeath.annotatedAge || '—',
         entry.death.display || '—',
-        String(entry.childrenCount),
-        String(entry.siblingsCount),
+        this.scope.incomplete ? '—' : String(entry.childrenCount),
+        this.scope.incomplete ? '—' : String(entry.siblingsCount),
       ];
       tr.append(tdName);
       for (const v of vals) {
@@ -598,6 +677,7 @@ export class StatsController {
 
   private selectOaksPerson(oaksId: string): void {
     this.selectedOaksId = oaksId;
+    this.refreshChrome();
     this.syncSelectedRows();
     this.ctx.selectPerson(oaksId);
   }

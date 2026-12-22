@@ -39,18 +39,17 @@ export function buildSettingsSchema(locale: string): SettingsSchema {
           },
           {
             key: 'generations',
-            type: 'select',
-            label: isPl ? 'Maks. pokoleń' : 'Max Generations',
-            default: String(DEFAULT_GEN),
-            options: Array.from({ length: MAX_GEN - MIN_GEN + 1 }, (_, i) => {
-              const v = String(MIN_GEN + i);
-              return { value: v, label: v };
-            }),
+            type: 'number',
+            label: isPl ? 'Maks. pokoleń' : 'Max generations',
+            default: DEFAULT_GEN,
+            min: MIN_GEN,
+            max: MAX_GEN,
+            step: 1,
           },
           {
             key: 'gender',
             type: 'select',
-            label: isPl ? 'Płeć' : 'Gender Filter',
+            label: isPl ? 'Płeć' : 'Gender filter',
             default: '',
             options: [
               { value: '', label: isPl ? 'Wszystkie' : 'All' },
@@ -61,7 +60,7 @@ export function buildSettingsSchema(locale: string): SettingsSchema {
           {
             key: 'includeSiblings',
             type: 'boolean',
-            label: isPl ? 'Uwzględnij rodzeństwo' : 'Include siblings (Ancestors)',
+            label: isPl ? 'Uwzględnij rodzeństwo' : 'Include siblings (ancestors)',
             default: false,
           },
         ],

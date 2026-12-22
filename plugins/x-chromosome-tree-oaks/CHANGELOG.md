@@ -2,9 +2,14 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.1.1] - 2026-12-22
+
+- Upgrade to @oaksjs/plugin 0.1.9 and @oaksjs/devtools 0.3.4.
+- Consume pedigree metadata, avoid assuming unspecified sex is male, preserve intermediate ancestors in X tracing, propagate cancellation, and add keyboard controls and locale updates.
+
 ## [0.1.0] - 2026-12-21
 
 ### Added
 
-- Initial standalone OAKS v1 release ported from WikiTree's X-Chromosome Tree view (`views/xTree`)
+- Initial standalone OAKS v1 release ported from WikiTree's X-Chromosome Tree view (views/xTree)
 - Supports Theoretical Probability and Random Recombination Simulation modes (2–7 generations), optional unknown ancestor slots, hover segment tracing, ancestor detail card, vector-sharp zoom and drag-pan, light/dark themes, EN/PL localization, and SVG/PNG/printable HTML exports

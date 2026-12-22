@@ -8,7 +8,7 @@
   --xt-muted: #64748b;
   --xt-border: #cbd5e1;
   --xt-accent: #0369a1;
-  --xt-sel-border: #2563eb;
+  --xt-sel-border: var(--oaks-accent);
   --xt-mat: #db2777;
   --xt-pat: #2563eb;
   --xt-recomb: #ef4444;
@@ -24,7 +24,7 @@
   --xt-muted: #94a3b8;
   --xt-border: #334155;
   --xt-accent: #38bdf8;
-  --xt-sel-border: #38bdf8;
+  --xt-sel-border: var(--oaks-accent);
   --xt-mat: #f472b6;
   --xt-pat: #60a5fa;
   --xt-recomb: #f87171;
@@ -305,4 +305,22 @@ body {
   font-size: 14px;
   color: var(--xt-muted);
   pointer-events: none;
+}
+
+#app {
+  height: 100%;
+}
+#app :focus-visible {
+  outline: 2px solid var(--oaks-accent);
+  outline-offset: 1px;
+}
+.wt-promote {
+  align-self: flex-start;
+  margin: 4px 12px;
+  padding: 4px 8px;
+  color: var(--oaks-accent);
+  background: transparent;
+  border: 1px solid currentColor;
+  border-radius: 6px;
+  cursor: pointer;
 }

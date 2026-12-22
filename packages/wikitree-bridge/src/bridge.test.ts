@@ -161,7 +161,10 @@ describe('wikitree-bridge', () => {
     );
 
     expect(status).toBe('');
-    expect(getDescendants).toHaveBeenCalledWith({ personId: 'I1', generations: 3 });
+    expect(getDescendants).toHaveBeenCalledWith(
+      { personId: 'I1', generations: 3 },
+      { signal: undefined },
+    );
     expect(resultByKey['101']?.Name).toBe('I1');
     expect(people['101']?.ShortName).toBe('Jan Kowalski');
     expect(people['103']?.ShortName).toBe('Piotr Kowalski');
@@ -173,7 +176,9 @@ describe('wikitree-bridge', () => {
       ['Id', 'Name', 'Derived.ShortName'],
     );
     expect(spStatus).toBe('');
-    expect(getPeople).toHaveBeenLastCalledWith(expect.objectContaining({ ids: ['I2'], depth: 0 }));
+    expect(getPeople).toHaveBeenLastCalledWith(expect.objectContaining({ ids: ['I2'], depth: 0 }), {
+      signal: undefined,
+    });
     expect(spouses['102']?.ShortName).toBe('Maria Kowalska');
   });
 
@@ -221,4 +226,60 @@ describe('wikitree-bridge', () => {
     bridge.destroy();
     expect(target.WikiTreeAPI).toBeUndefined();
   });
+});
+
+it.each([2, 3, 4])(
+  'reports clipping but retains the requested root (%i profiles)',
+  async (count) => {
+    const { ctx, getAncestors } = createMockContext(createMockDataset());
+    getAncestors.mockResolvedValue({
+      format: 'wikitree',
+      complete: false,
+      data: { people: Array.from({ length: count }, (_, i) => ({ Id: i + 1, Name: `I${i + 1}` })) },
+    });
+    const { people, scope } = await createWikiTreeBridge(ctx).getScopedPeople(
+      'test',
+      `I${count}`,
+      [],
+      { ancestors: 1, limit: 3 },
+    );
+    expect(people[count]?.Id).toBe(count);
+    expect(Object.keys(people)).toHaveLength(Math.min(count, 3));
+    expect(scope.clipped).toBe(count > 3);
+  },
+);
+it('does not cache a late response even if the source ignores abort', async () => {
+  const { ctx, getAncestors } = createMockContext(createMockDataset());
+  const bridge = createWikiTreeBridge(ctx);
+  const abort = new AbortController();
+  const query = bridge.getScopedPeople('test', 'I1', [], { signal: abort.signal, ancestors: 1 });
+  expect(getAncestors).toHaveBeenCalledWith(expect.anything(), { signal: abort.signal });
+  abort.abort();
+  await expect(query).rejects.toMatchObject({ name: 'AbortError' });
+  expect(bridge.getCachedPerson('I1')).toBeUndefined();
+});
+it('distinguishes eager scoped data, lazy uncertainty and explicit truncation', async () => {
+  const { ViewScope } = await import('./index.js');
+  const scope = new ViewScope();
+  scope.observe({ complete: false }, { isEager: true });
+  expect(scope.incomplete).toBe(false);
+  scope.observe({ complete: false, scope: { truncated: false } }, { isEager: false });
+  expect(scope.incomplete).toBe(false);
+  scope.observe({ complete: false }, { isEager: false });
+  expect(scope.sourcePartial).toBe(true);
+  const truncated = new ViewScope();
+  truncated.observe({ complete: true, scope: { truncated: true } }, { isEager: true });
+  expect(truncated.sourcePartial).toBe(true);
+});
+it('preserves qualified dates during sparse enrichment', async () => {
+  const { mergeNormalizedPerson } = await import('./index.js');
+  const p = normalizeWikiTreePerson({
+    Id: 1,
+    Name: 'A',
+    BirthDate: '1900-03-12',
+    DataStatus: { BirthDate: 'before' },
+  });
+  expect(
+    mergeNormalizedPerson(p, normalizeWikiTreePerson({ Id: 1, Name: 'A' })).DataStatus.BirthDate,
+  ).toBe('before');
 });

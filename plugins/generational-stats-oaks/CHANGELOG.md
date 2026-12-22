@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.1.1] - 2026-12-22
+
+- Upgrade to @oaksjs/plugin 0.1.9 and @oaksjs/devtools 0.3.4.
+- Include GEDCOM siblings in ancestor statistics, preserve query scope and date qualifiers, compute completed birthdays and pooled lifespan averages, add keyboard support, locale updates, Polish readme, and light-mode contrast.
+
 ## [0.1.0] - 2026-12-18
 
 - Initial standalone OAKS v1 release ported from WikiTree's Generational Statistics view

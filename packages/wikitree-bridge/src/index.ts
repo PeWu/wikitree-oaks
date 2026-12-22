@@ -25,3 +25,5 @@ export {
   type WtCompleteNameOptions,
   type WtDateOptions,
 } from './normalize.js';
+
+export * from './scope.js';

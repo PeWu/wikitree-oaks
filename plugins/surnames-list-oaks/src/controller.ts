@@ -12,7 +12,13 @@ import type {
   SettingsValues,
   ThemeMode,
 } from '@oaksjs/plugin';
-import { createRenderController, injectStyle, isCancelledError } from '@oaksjs/plugin/helpers';
+import { ViewChrome, ViewScope } from 'wikitree-bridge';
+import {
+  applyOaksTheme,
+  createRenderController,
+  injectStyle,
+  isCancelledError,
+} from '@oaksjs/plugin/helpers';
 import {
   createWikiTreeBridge,
   type NormalizedWikiTreePerson,
@@ -43,6 +49,15 @@ const PROFILE_FIELDS = [
 export class SurnamesController {
   private readonly ctx: OaksPluginContext<'wikitree'>;
   private readonly bridge: WikiTreeOaksBridge;
+  private scope = new ViewScope();
+  private readonly chrome = new ViewChrome();
+  private style?: HTMLStyleElement;
+  private get notice() {
+    return this.scope.notice(this.messages.lang);
+  }
+  private refreshChrome() {
+    this.chrome.update(this.messages, this.notice, this.selectedOaksId, this.currentRootOaksId);
+  }
   private readonly renderCtrl = createRenderController();
 
   private bodyEl!: HTMLElement;
@@ -69,11 +84,15 @@ export class SurnamesController {
   }
 
   /** Injects styles, mounts DOM chrome, and fetches the initial ancestor tree. */
-  async mount(): Promise<void> {
-    injectStyle(stylesCss, 'surnames-list-oaks-styles');
-    document.documentElement.dataset.theme = this.theme;
+  mount(): void {
+    this.style = injectStyle(stylesCss, 'surnames-list-oaks-styles');
+    applyOaksTheme(this.theme);
     this.buildShell();
-    await this.loadData();
+    this.chrome.mount(() => {
+      if (this.selectedOaksId) this.ctx.setRootPerson(this.selectedOaksId);
+    });
+    this.refreshChrome();
+    void this.loadData();
   }
 
   /** Switches the root person and reloads their ancestor surnames. */
@@ -85,6 +104,7 @@ export class SurnamesController {
   /** Highlights the selected person across rendered surname slots. */
   setSelected(personId: string | null): void {
     this.selectedOaksId = personId;
+    this.refreshChrome();
     this.syncSelected();
   }
 
@@ -102,12 +122,13 @@ export class SurnamesController {
   /** Updates the active light/dark theme attribute. */
   setTheme(theme: ThemeMode): void {
     this.theme = theme === 'dark' ? 'dark' : 'light';
-    document.documentElement.dataset.theme = this.theme;
+    applyOaksTheme(this.theme);
   }
 
   /** Switches UI language, updates the host settings schema, and re-renders labels. */
   setLocale(locale: string): void {
     this.messages = getMessages(locale);
+    this.refreshChrome();
     this.ctx.setSettingsSchema(buildSettingsSchema(locale));
     if (this.model) {
       this.renderModel();
@@ -123,6 +144,7 @@ export class SurnamesController {
       {
         model: this.model,
         rootOaksId: this.currentRootOaksId,
+        notice: this.notice,
         showUnknowns: this.settings.showUnknowns,
         theme: this.theme,
         messages: this.messages,
@@ -137,10 +159,12 @@ export class SurnamesController {
     this.destroyed = true;
     this.renderCtrl.cancel();
     this.bridge.destroy();
+    this.style?.remove();
+    this.chrome.destroy();
   }
 
   private buildShell(): void {
-    const mountTarget = document.getElementById('app') ?? document.body;
+    const mountTarget = document.getElementById('app')!;
     const root = document.createElement('section');
     root.className = 'sn-root';
     root.setAttribute('aria-label', this.messages.title);
@@ -167,11 +191,15 @@ export class SurnamesController {
   }
 
   private async loadData(): Promise<void> {
-    const { isCurrent } = this.renderCtrl.begin();
+    const { isCurrent, signal } = this.renderCtrl.begin();
+    const scope = new ViewScope();
+    this.scope = scope;
+    this.bridge.clearCache();
+    this.people.clear();
+    this.model = null;
+    this.rootNumericId = null;
+    this.refreshChrome();
     if (!this.currentRootOaksId) {
-      this.people.clear();
-      this.model = null;
-      this.rootNumericId = null;
       this.showEmpty(this.messages.emptyNoRoot);
       return;
     }
@@ -179,14 +207,18 @@ export class SurnamesController {
     this.showEmpty(this.messages.loading);
 
     try {
-      const rootNumStr = await this.bridge.resolveNumericRootId(this.currentRootOaksId);
+      const rootNumStr = await this.bridge.resolveNumericRootId(
+        this.currentRootOaksId,
+        signal,
+        scope,
+      );
       if (!isCurrent() || this.destroyed) return;
 
-      const [, , peopleRecord] = await this.bridge.WikiTreeAPI.getPeople(
+      const { people: peopleRecord } = await this.bridge.getScopedPeople(
         APP_ID,
         [rootNumStr],
         PROFILE_FIELDS,
-        { ancestors: this.settings.generations, limit: 1000 },
+        { signal, scope, ancestors: this.settings.generations, limit: 1000 },
       );
       if (!isCurrent() || this.destroyed) return;
 
@@ -197,13 +229,17 @@ export class SurnamesController {
       if (loaded.size === 0) throw new Error('No profiles returned');
 
       const rootNum = Number(rootNumStr);
-      this.rootNumericId = loaded.has(rootNum) ? rootNum : loaded.values().next().value!.Id;
+      if (!loaded.has(rootNum)) throw new Error('Missing requested root');
+      this.rootNumericId = rootNum;
       this.people = loaded;
       this.model = buildSurnamesModel(this.people, this.rootNumericId, this.settings.generations);
+      this.refreshChrome();
       this.hideEmpty();
       this.renderModel();
     } catch (err) {
       if (isCancelledError(err) || !isCurrent() || this.destroyed) return;
+      this.people.clear();
+      this.rootNumericId = null;
       this.model = null;
       this.showEmpty(this.messages.emptyError(this.currentRootOaksId));
     }
@@ -229,23 +265,36 @@ export class SurnamesController {
     const isSel = Boolean(this.selectedOaksId && slot.oaksId === this.selectedOaksId);
     btn.className = `sn-item ${genCls} ${slot.isNew ? 'is-new' : 'is-repeat'}${isSel ? ' is-selected' : ''}`;
     btn.textContent = slot.surname;
+    if (!slot.normalizedKey)
+      btn.setAttribute(
+        'aria-label',
+        this.messages.lang === 'pl' ? 'Nieznane nazwisko' : 'Unknown surname',
+      );
+    btn.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        if (!event.repeat && slot.oaksId && slot.oaksId !== this.currentRootOaksId)
+          this.ctx.setRootPerson(slot.oaksId);
+      }
+    });
     btn.title = `${slot.displayName} (${this.messages.genLabel(slot.generation)})`;
     btn.dataset.surnameKey = slot.normalizedKey;
     if (slot.oaksId) btn.dataset.oaksId = slot.oaksId;
 
+    btn.addEventListener('focus', () => this.highlightSurname(slot.normalizedKey));
+    btn.addEventListener('blur', () => this.highlightSurname(null));
     btn.addEventListener('mouseenter', () => this.highlightSurname(slot.normalizedKey));
     btn.addEventListener('mouseleave', () => this.highlightSurname(null));
     btn.addEventListener('click', () => {
       if (!slot.oaksId) return;
       this.selectedOaksId = slot.oaksId;
+      this.refreshChrome();
       this.syncSelected();
       this.ctx.selectPerson(slot.oaksId);
     });
     btn.addEventListener('dblclick', () => {
       if (slot.oaksId && slot.oaksId !== this.currentRootOaksId) {
-        this.currentRootOaksId = slot.oaksId;
         this.ctx.setRootPerson(slot.oaksId);
-        void this.loadData();
       }
     });
     return btn;
@@ -326,6 +375,8 @@ export class SurnamesController {
         chip.className = 'sn-chip';
         chip.dataset.surnameKey = item.normalizedKey;
         chip.textContent = item.count > 1 ? `${item.surname} ×${item.count}` : item.surname;
+        chip.addEventListener('focus', () => this.highlightSurname(item.normalizedKey));
+        chip.addEventListener('blur', () => this.highlightSurname(null));
         chip.addEventListener('mouseenter', () => this.highlightSurname(item.normalizedKey));
         chip.addEventListener('mouseleave', () => this.highlightSurname(null));
         ribbon.append(chip);

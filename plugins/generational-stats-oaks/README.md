@@ -8,7 +8,7 @@ Generational demographics and longevity plugin for [OAKS v1](https://github.com/
 
 Load this plugin in any OAKS v1 shell using its versioned manifest URL:
 
-- **v0.1.0 manifest:** https://pewu.github.io/wikitree-oaks/generational-stats-oaks/v0.1.0/manifest.json
+- **v0.1.1 manifest:** https://pewu.github.io/wikitree-oaks/generational-stats-oaks/v0.1.1/manifest.json
 
 ## Features
 

@@ -1,3 +1,4 @@
+import { ViewScope } from './scope.js';
 import type { OaksPluginContext } from '@oaksjs/plugin';
 import { createMediaCache, type MediaCache } from '@oaksjs/plugin/helpers';
 import type { WikiTreeData, WikiTreePerson } from '@oaksjs/plugin/types';
@@ -20,6 +21,8 @@ export interface WikiTreeBridgeCallbacks {
 }
 
 export interface GetPeopleOptions {
+  signal?: AbortSignal;
+  scope?: ViewScope;
   ancestors?: number;
   descendants?: number;
   nuclear?: number;
@@ -31,6 +34,7 @@ export interface GetPeopleOptions {
 }
 
 export interface GetRelativesOptions {
+  signal?: AbortSignal;
   getParents?: boolean;
   getChildren?: boolean;
   getSiblings?: boolean;
@@ -431,18 +435,28 @@ export class WikiTreeOaksBridge {
    * Ensures an OAKS `personId` is fetched and returns its canonical numeric WikiTree `Id`
    * (useful for passing to views whose `init(selector, personId)` expects numeric IDs).
    */
-  async resolveNumericRootId(oaksPersonId: string): Promise<string> {
+  async resolveNumericRootId(
+    oaksPersonId: string,
+    signal?: AbortSignal,
+    scope?: ViewScope,
+  ): Promise<string> {
+    throwIfAborted(signal);
     const existing = this.oaksIdToNumericId.get(oaksPersonId);
     if (existing !== undefined) return String(existing);
 
-    const res = await this.ctx.getPeople({
-      ids: [oaksPersonId],
-      depth: 0,
-      includeParents: true,
-      includeSpouses: true,
-      includeChildren: true,
-      includeSiblings: true,
-    });
+    const res = await this.ctx.getPeople(
+      {
+        ids: [oaksPersonId],
+        depth: 0,
+        includeParents: true,
+        includeSpouses: true,
+        includeChildren: true,
+        includeSiblings: true,
+      },
+      { signal },
+    );
+    throwIfAborted(signal);
+    scope?.observe(res, this.ctx.init?.sourceInfo);
     this.ingestData(res.data);
     const num = this.oaksIdToNumericId.get(oaksPersonId);
     return num !== undefined ? String(num) : oaksPersonId;
@@ -501,22 +515,39 @@ export class WikiTreeOaksBridge {
     id: string | number,
     _fields?: string | string[],
     _options?: Record<string, unknown>,
+    signal?: AbortSignal,
   ): Promise<WikiTreePersonModel | null> {
+    throwIfAborted(signal);
     const oaksId = this.resolveToOaksId(id);
     if (!oaksId) return null;
 
-    const res = await this.ctx.getPeople({
-      ids: [oaksId],
-      depth: 0,
-      includeParents: true,
-      includeSpouses: true,
-      includeChildren: true,
-      includeSiblings: true,
-    });
+    const res = await this.ctx.getPeople(
+      {
+        ids: [oaksId],
+        depth: 0,
+        includeParents: true,
+        includeSpouses: true,
+        includeChildren: true,
+        includeSiblings: true,
+      },
+      { signal },
+    );
+    throwIfAborted(signal);
     this.ingestData(res.data);
 
     const found = this.getCachedPerson(id) ?? this.getCachedPerson(oaksId);
     return found ? new WikiTreePersonModel(found) : null;
+  }
+
+  async getScopedPeople(
+    appId: string,
+    keys: string | number | Array<string | number>,
+    fields?: string | string[],
+    options: GetPeopleOptions = {},
+  ) {
+    const scope = options.scope ?? new ViewScope();
+    const [, byKey, people] = await this.getPeople(appId, keys, fields, { ...options, scope });
+    return { people, byKey, scope };
   }
 
   async getPeople(
@@ -525,6 +556,8 @@ export class WikiTreeOaksBridge {
     _fields?: string | string[],
     options: GetPeopleOptions = {},
   ): Promise<GetPeopleTuple> {
+    const { signal } = options;
+    throwIfAborted(signal);
     const rawKeys = normalizeKeys(keys);
     if (rawKeys.length === 0) {
       return ['', {}, {}];
@@ -563,9 +596,14 @@ export class WikiTreeOaksBridge {
     if (ancestors > 0) {
       for (const { oaksId } of mappedKeys) {
         tasks.push(
-          this.ctx.getAncestors({ personId: oaksId, generations: ancestors }).then((res) => {
-            addCollected(this.ingestData(res.data));
-          }),
+          this.ctx
+            .getAncestors({ personId: oaksId, generations: ancestors }, { signal })
+            .then((res) => {
+              throwIfAborted(signal);
+              options.scope?.observe(res, this.ctx.init?.sourceInfo);
+              const profiles = this.ingestData(res.data);
+              addCollected(profiles);
+            }),
         );
       }
     }
@@ -573,9 +611,14 @@ export class WikiTreeOaksBridge {
     if (descendants > 0) {
       for (const { oaksId } of mappedKeys) {
         tasks.push(
-          this.ctx.getDescendants({ personId: oaksId, generations: descendants }).then((res) => {
-            addCollected(this.ingestData(res.data));
-          }),
+          this.ctx
+            .getDescendants({ personId: oaksId, generations: descendants }, { signal })
+            .then((res) => {
+              throwIfAborted(signal);
+              options.scope?.observe(res, this.ctx.init?.sourceInfo);
+              const profiles = this.ingestData(res.data);
+              addCollected(profiles);
+            }),
         );
       }
     }
@@ -584,25 +627,38 @@ export class WikiTreeOaksBridge {
       const uniqueOaksIds = [...new Set(mappedKeys.map((k) => k.oaksId))];
       tasks.push(
         this.ctx
-          .getPeople({
-            ids: uniqueOaksIds,
-            depth: nuclear,
-            includeParents: true,
-            includeSpouses: true,
-            includeChildren: true,
-            includeSiblings: true,
-          })
+          .getPeople(
+            {
+              ids: uniqueOaksIds,
+              depth: nuclear,
+              includeParents: true,
+              includeSpouses: true,
+              includeChildren: true,
+              includeSiblings: true,
+            },
+            { signal },
+          )
           .then((res) => {
-            addCollected(this.ingestData(res.data));
+            throwIfAborted(signal);
+            options.scope?.observe(res, this.ctx.init?.sourceInfo);
+            const profiles = this.ingestData(res.data);
+            addCollected(profiles);
           }),
       );
     }
 
     await Promise.all(tasks);
+    throwIfAborted(signal);
+    if (options.scope && collected.size > limit) options.scope.clipped = true;
+    // Prioritise requested profiles over relatives, even for root-last responses.
+    const requested = new Set(mappedKeys.map((k) => k.oaksId));
+    const ordered = [...collected].sort(
+      ([, a], [, b]) => Number(requested.has(b.Name)) - Number(requested.has(a.Name)),
+    );
 
     const peopleRecord: Record<string, NormalizedWikiTreePerson> = {};
     let count = 0;
-    for (const [idKey, person] of collected) {
+    for (const [idKey, person] of ordered) {
       if (count >= limit) break;
       peopleRecord[idKey] = person;
       count++;
@@ -611,7 +667,7 @@ export class WikiTreeOaksBridge {
     const resultByKey: Record<string, { Id?: number; Name?: string; status: string }> = {};
     for (const { rawKey, oaksId } of mappedKeys) {
       const found = this.getCachedPerson(rawKey) ?? this.getCachedPerson(oaksId);
-      if (found) {
+      if (found && collected.has(found.Id ? String(found.Id) : found.Name)) {
         resultByKey[rawKey] = { Id: found.Id, Name: found.Name, status: '' };
       } else {
         resultByKey[rawKey] = { status: 'Not found' };
@@ -626,13 +682,19 @@ export class WikiTreeOaksBridge {
     id: string | number,
     depth = 5,
     _fields?: string | string[],
+    signal?: AbortSignal,
   ): Promise<NormalizedWikiTreePerson[]> {
+    throwIfAborted(signal);
     const oaksId = this.resolveToOaksId(id);
     if (!oaksId) return [];
-    const res = await this.ctx.getAncestors({
-      personId: oaksId,
-      generations: Math.max(0, Math.trunc(depth)),
-    });
+    const res = await this.ctx.getAncestors(
+      {
+        personId: oaksId,
+        generations: Math.max(0, Math.trunc(depth)),
+      },
+      { signal },
+    );
+    throwIfAborted(signal);
     return this.ingestData(res.data);
   }
 
@@ -642,6 +704,8 @@ export class WikiTreeOaksBridge {
     _fields?: string | string[],
     options: GetRelativesOptions = {},
   ): Promise<Array<{ key: string; person: NormalizedWikiTreePerson }>> {
+    const { signal } = options;
+    throwIfAborted(signal);
     const rawKeys = normalizeKeys(keys);
     if (rawKeys.length === 0) return [];
     const oaksIds = rawKeys.map((k) => this.resolveToOaksId(k) ?? k);
@@ -651,14 +715,18 @@ export class WikiTreeOaksBridge {
       options.getSiblings !== undefined ||
       options.getSpouses !== undefined;
 
-    const res = await this.ctx.getPeople({
-      ids: oaksIds,
-      depth: 0,
-      includeParents: anyFlag ? Boolean(options.getParents) : true,
-      includeChildren: anyFlag ? Boolean(options.getChildren) : true,
-      includeSiblings: anyFlag ? Boolean(options.getSiblings) : true,
-      includeSpouses: anyFlag ? Boolean(options.getSpouses) : true,
-    });
+    const res = await this.ctx.getPeople(
+      {
+        ids: oaksIds,
+        depth: 0,
+        includeParents: anyFlag ? Boolean(options.getParents) : true,
+        includeChildren: anyFlag ? Boolean(options.getChildren) : true,
+        includeSiblings: anyFlag ? Boolean(options.getSiblings) : true,
+        includeSpouses: anyFlag ? Boolean(options.getSpouses) : true,
+      },
+      { signal },
+    );
+    throwIfAborted(signal);
     this.ingestData(res.data);
 
     const out: Array<{ key: string; person: NormalizedWikiTreePerson }> = [];
@@ -681,7 +749,7 @@ export class WikiTreeOaksBridge {
       case 'getProfile': {
         const key = postData.key ?? normalizeKeys(postData.keys)[0];
         if (key == null) return [{ status: 'Missing key' }];
-        const model = await this.getPerson(appId, key, postData.fields);
+        const model = await this.getPerson(appId, key, postData.fields, undefined, signal);
         throwIfAborted(signal);
         if (!model) return [{ status: 'Not found', user_name: String(key) }];
         return [
@@ -695,6 +763,7 @@ export class WikiTreeOaksBridge {
           postData.keys ?? (postData.key != null ? [postData.key] : []),
           postData.fields,
           {
+            signal,
             ancestors: postData.ancestors,
             descendants: postData.descendants,
             nuclear: postData.nuclear,
@@ -709,7 +778,13 @@ export class WikiTreeOaksBridge {
       case 'getAncestors': {
         const key = postData.key ?? normalizeKeys(postData.keys)[0];
         if (key == null) return [{ status: 'Missing key', ancestors: [] }];
-        const ancestors = await this.getAncestors(appId, key, postData.depth ?? 5, postData.fields);
+        const ancestors = await this.getAncestors(
+          appId,
+          key,
+          postData.depth ?? 5,
+          postData.fields,
+          signal,
+        );
         throwIfAborted(signal);
         return [{ status: '', ancestors }];
       }
@@ -720,6 +795,7 @@ export class WikiTreeOaksBridge {
           postData.keys ?? (postData.key != null ? [postData.key] : []),
           postData.fields,
           {
+            signal,
             getParents: Boolean(postData.getParents),
             getChildren: Boolean(postData.getChildren),
             getSiblings: Boolean(postData.getSiblings),

@@ -15,7 +15,7 @@
   --sn-highlight-bg: #fef08a;
   --sn-highlight-ring: #ca8a04;
   --sn-selected-bg: #dbeafe;
-  --sn-selected-ring: #2563eb;
+  --sn-selected-ring: var(--oaks-accent);
 }
 
 [data-theme='dark'] {
@@ -33,7 +33,7 @@
   --sn-highlight-bg: rgba(250, 204, 21, 0.28);
   --sn-highlight-ring: #eab308;
   --sn-selected-bg: rgba(37, 99, 235, 0.32);
-  --sn-selected-ring: #60a5fa;
+  --sn-selected-ring: var(--oaks-accent);
 }
 
 [hidden] {
@@ -287,4 +287,22 @@ body {
   font-size: 14px;
   color: var(--sn-muted);
   pointer-events: none;
+}
+
+#app {
+  height: 100%;
+}
+#app :focus-visible {
+  outline: 2px solid var(--oaks-accent);
+  outline-offset: 1px;
+}
+.wt-promote {
+  align-self: flex-start;
+  margin: 4px 12px;
+  padding: 4px 8px;
+  color: var(--oaks-accent);
+  background: transparent;
+  border: 1px solid currentColor;
+  border-radius: 6px;
+  cursor: pointer;
 }

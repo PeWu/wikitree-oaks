@@ -16,7 +16,13 @@ import type {
   SettingsValues,
   ThemeMode,
 } from '@oaksjs/plugin';
-import { createRenderController, injectStyle, isCancelledError } from '@oaksjs/plugin/helpers';
+import { ViewChrome, ViewScope } from 'wikitree-bridge';
+import {
+  applyOaksTheme,
+  createRenderController,
+  injectStyle,
+  isCancelledError,
+} from '@oaksjs/plugin/helpers';
 import {
   createWikiTreeBridge,
   formatWikiTreeDate,
@@ -59,6 +65,23 @@ const ZOOM_STEP = 0.15;
 export class XTreeController {
   private readonly ctx: OaksPluginContext<'wikitree'>;
   private readonly bridge: WikiTreeOaksBridge;
+  private scope = new ViewScope();
+  private readonly chrome = new ViewChrome();
+  private style?: HTMLStyleElement;
+  private get notice() {
+    const gender = this.rootNumericId ? this.people.get(this.rootNumericId)?.Gender : null;
+    const pl = this.messages.lang === 'pl';
+    const scenario = gender === 'Female' ? 'XX' : gender === 'Male' ? 'XY' : '';
+    const note = scenario
+      ? pl
+        ? `Model ${scenario}. Nieopisane więzi uznano za biologiczne. To nie jest wynik badania DNA.`
+        : `${scenario} model. Unspecified links assumed biological. Not a DNA result.`
+      : '';
+    return [this.scope.notice(this.messages.lang), note].filter(Boolean).join(' ');
+  }
+  private refreshChrome() {
+    this.chrome.update(this.messages, this.notice, this.selectedOaksId, this.currentRootOaksId);
+  }
   private readonly renderCtrl = createRenderController();
 
   private infobarLeftEl!: HTMLElement;
@@ -82,6 +105,7 @@ export class XTreeController {
   private layout: XTreeLayout | null = null;
   private randomSeed = 42;
   private zoom = 1;
+  private resizeObserver?: ResizeObserver;
   private userAdjustedZoom = false;
   private destroyed = false;
 
@@ -104,13 +128,28 @@ export class XTreeController {
   }
 
   /** Injects styles, builds the DOM shell, and loads the initial ancestor graph. */
-  async mount(): Promise<void> {
-    injectStyle(stylesCss, 'x-chromosome-tree-oaks-styles');
-    document.documentElement.dataset.theme = this.theme;
+  mount(): void {
+    this.style = injectStyle(stylesCss, 'x-chromosome-tree-oaks-styles');
+    applyOaksTheme(this.theme);
     this.buildShell();
+    this.chrome.mount(() => {
+      if (this.selectedOaksId) this.ctx.setRootPerson(this.selectedOaksId);
+    });
+    this.refreshChrome();
     this.bindInteractions();
+    this.resizeObserver = new ResizeObserver(([entry]) => {
+      if (
+        !this.destroyed &&
+        !this.userAdjustedZoom &&
+        entry &&
+        entry.contentRect.width > 0 &&
+        entry.contentRect.height > 0
+      )
+        this.fitZoomToViewport();
+    });
+    this.resizeObserver.observe(this.scrollerEl);
     this.renderInfoBar();
-    await this.loadData();
+    void this.loadData();
   }
 
   /** Re-roots the X-chromosome tree on a new person. */
@@ -123,6 +162,7 @@ export class XTreeController {
   /** Highlights the selected person in place without rebuilding the SVG DOM. */
   setSelected(personId: string | null): void {
     this.selectedOaksId = personId;
+    this.refreshChrome();
     this.syncSelectionInPlace();
   }
 
@@ -141,13 +181,14 @@ export class XTreeController {
   /** Switches between light and dark themes. */
   setTheme(theme: ThemeMode): void {
     this.theme = theme === 'dark' ? 'dark' : 'light';
-    document.documentElement.dataset.theme = this.theme;
+    applyOaksTheme(this.theme);
     if (this.layout) this.renderSvg();
   }
 
   /** Updates UI strings and host settings schema for a new locale. */
   setLocale(locale: string): void {
     this.messages = getMessages(locale);
+    this.refreshChrome();
     this.ctx.setSettingsSchema(buildSettingsSchema(locale));
     this.renderInfoBar();
     this.updateToolbarTitles();
@@ -163,6 +204,7 @@ export class XTreeController {
     return exportXTree({
       layout: this.layout,
       rootOaksId: this.currentRootOaksId,
+      notice: this.notice,
       theme: this.theme,
       messages: this.messages,
       format,
@@ -175,13 +217,15 @@ export class XTreeController {
     this.destroyed = true;
     this.renderCtrl.cancel();
     this.bridge.destroy();
+    this.resizeObserver?.disconnect();
+    this.style?.remove();
+    this.chrome.destroy();
     window.removeEventListener('pointermove', this.onPointerMove);
     window.removeEventListener('pointerup', this.onPointerUp);
     window.removeEventListener('pointercancel', this.onPointerUp);
   }
 
   private buildShell(): void {
-    document.body.replaceChildren();
     const root = document.createElement('section');
     root.className = 'xt-root';
     root.setAttribute('aria-label', this.messages.title);
@@ -241,7 +285,7 @@ export class XTreeController {
     this.updateToolbarTitles();
     toolbar.append(this.outBtnEl, this.zoomLabelEl, this.inBtnEl, this.fitBtnEl);
     root.append(infobar, this.scrollerEl, this.detailEl, this.emptyEl, toolbar);
-    document.body.append(root);
+    document.getElementById('app')!.replaceChildren(root);
   }
 
   private updateToolbarTitles(): void {
@@ -249,6 +293,8 @@ export class XTreeController {
     this.zoomLabelEl.title = this.messages.zoomReset;
     this.inBtnEl.title = this.messages.zoomIn;
     this.fitBtnEl.title = this.messages.zoomFit;
+    for (const btn of [this.outBtnEl, this.zoomLabelEl, this.inBtnEl, this.fitBtnEl])
+      btn.setAttribute('aria-label', btn.title);
   }
 
   /** Renders the informational legend strip and, in Random Simulation mode, the Randomize button. */
@@ -311,6 +357,7 @@ export class XTreeController {
       const node = this.layout?.nodesByAhnen.get(ahnen);
       if (!node?.oaksId) return;
       this.selectedOaksId = node.oaksId;
+      this.refreshChrome();
       this.ctx.selectPerson(node.oaksId);
       this.syncSelectionInPlace();
       this.showDetail(node);
@@ -321,10 +368,8 @@ export class XTreeController {
       const nodeEl = target?.closest<SVGGElement>('.xt-node.is-known');
       const oaksId = nodeEl?.dataset.oaksId;
       if (oaksId && oaksId !== this.currentRootOaksId) {
-        this.currentRootOaksId = oaksId;
         this.detailEl.hidden = true;
         this.ctx.setRootPerson(oaksId);
-        void this.loadData();
       }
     });
 
@@ -361,6 +406,7 @@ export class XTreeController {
     const dx = event.clientX - this.dragStartX;
     const dy = event.clientY - this.dragStartY;
     if (!this.didDrag && Math.hypot(dx, dy) > 4) {
+      this.userAdjustedZoom = true;
       this.didDrag = true;
       this.scrollerEl.classList.add('is-panning');
     }
@@ -414,13 +460,17 @@ export class XTreeController {
   }
 
   private async loadData(): Promise<void> {
-    const { isCurrent } = this.renderCtrl.begin();
+    const { isCurrent, signal } = this.renderCtrl.begin();
+    const scope = new ViewScope();
+    this.scope = scope;
+    this.bridge.clearCache();
+    this.people.clear();
+    this.layout = null;
+    this.rootNumericId = null;
+    this.refreshChrome();
     this.detailEl.hidden = true;
 
     if (!this.currentRootOaksId) {
-      this.people.clear();
-      this.layout = null;
-      this.rootNumericId = null;
       this.showEmpty(this.messages.emptyNoRoot);
       return;
     }
@@ -428,14 +478,18 @@ export class XTreeController {
     this.showEmpty(this.messages.loading);
 
     try {
-      const rootNumStr = await this.bridge.resolveNumericRootId(this.currentRootOaksId);
+      const rootNumStr = await this.bridge.resolveNumericRootId(
+        this.currentRootOaksId,
+        signal,
+        scope,
+      );
       if (!isCurrent() || this.destroyed) return;
 
-      const [, , peopleRecord] = await this.bridge.WikiTreeAPI.getPeople(
+      const { people: peopleRecord } = await this.bridge.getScopedPeople(
         APP_ID,
         [rootNumStr],
         PROFILE_FIELDS,
-        { ancestors: this.settings.generations, limit: 1000 },
+        { signal, scope, ancestors: this.settings.generations, limit: 1000 },
       );
       if (!isCurrent() || this.destroyed) return;
 
@@ -446,12 +500,16 @@ export class XTreeController {
       if (loaded.size === 0) throw new Error('No profiles returned');
 
       const rootNum = Number(rootNumStr);
-      this.rootNumericId = loaded.has(rootNum) ? rootNum : loaded.values().next().value!.Id;
+      if (!loaded.has(rootNum)) throw new Error('Missing requested root');
+      this.rootNumericId = rootNum;
       this.people = loaded;
+      this.refreshChrome();
       this.hideEmpty();
       this.rebuildAndRender();
     } catch (err) {
       if (isCancelledError(err) || !isCurrent() || this.destroyed) return;
+      this.people.clear();
+      this.rootNumericId = null;
       this.layout = null;
       this.showEmpty(this.messages.emptyError(this.currentRootOaksId));
     }
@@ -459,6 +517,16 @@ export class XTreeController {
 
   private rebuildAndRender(): void {
     if (this.rootNumericId === null || this.people.size === 0) return;
+    const gender = this.people.get(this.rootNumericId)?.Gender;
+    if (gender !== 'Male' && gender !== 'Female') {
+      this.layout = null;
+      this.showEmpty(
+        this.messages.lang === 'pl'
+          ? 'Brak danych do wyboru modelu dziedziczenia chromosomu X.'
+          : 'No supported X inheritance scenario for this profile.',
+      );
+      return;
+    }
     this.layout = buildXTreeLayout({
       people: this.people,
       rootNumericId: this.rootNumericId,
@@ -505,21 +573,41 @@ export class XTreeController {
     const parsed = new DOMParser().parseFromString(svgText, 'image/svg+xml');
     const svgEl = document.importNode(parsed.documentElement, true) as unknown as SVGSVGElement;
 
-    for (const nodeEl of svgEl.querySelectorAll<SVGGElement>('.xt-node.is-known')) {
-      const ahnen = nodeEl.dataset.ahnen;
-      if (!ahnen) continue;
-      nodeEl.addEventListener('mouseenter', () => {
-        const matches = svgEl.querySelectorAll(`.xt-seg[data-source-ahnen="${ahnen}"]`);
-        if (matches.length > 0) {
-          svgEl.classList.add('is-tracing');
-          matches.forEach((m) => m.classList.add('is-traced'));
+    const nodes = [...svgEl.querySelectorAll<SVGGElement>('.xt-node.is-known')];
+    const clear = () => {
+      svgEl.classList.remove('is-tracing');
+      svgEl.querySelectorAll('.xt-seg.is-traced').forEach((m) => m.classList.remove('is-traced'));
+    };
+    nodes.forEach((nodeEl, index) => {
+      const trace = () => {
+        clear();
+        const matches = svgEl.querySelectorAll(`.xt-seg[data-path~="${nodeEl.dataset.ahnen}"]`);
+        if (matches.length) svgEl.classList.add('is-tracing');
+        matches.forEach((m) => m.classList.add('is-traced'));
+      };
+      nodeEl.addEventListener('mouseenter', trace);
+      nodeEl.addEventListener('mouseleave', clear);
+      nodeEl.addEventListener('focus', trace);
+      nodeEl.addEventListener('blur', clear);
+      nodeEl.addEventListener('keydown', (event) => {
+        const id = nodeEl.dataset.oaksId;
+        if (!id || event.repeat) return;
+        if (event.key === 'Enter') {
+          event.preventDefault();
+          if (id !== this.currentRootOaksId) this.ctx.setRootPerson(id);
+        } else if (event.key === ' ') {
+          event.preventDefault();
+          nodeEl.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+        } else if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(event.key)) {
+          event.preventDefault();
+          const step = event.key === 'ArrowUp' || event.key === 'ArrowLeft' ? -1 : 1;
+          const next = nodes[(index + step + nodes.length) % nodes.length]!;
+          nodeEl.tabIndex = -1;
+          next.tabIndex = 0;
+          next.focus();
         }
       });
-      nodeEl.addEventListener('mouseleave', () => {
-        svgEl.classList.remove('is-tracing');
-        svgEl.querySelectorAll('.xt-seg.is-traced').forEach((m) => m.classList.remove('is-traced'));
-      });
-    }
+    });
 
     this.stageEl.replaceChildren(svgEl);
     this.applySvgZoom();
@@ -579,10 +667,8 @@ export class XTreeController {
       rootBtn.textContent = this.messages.setAsRoot;
       rootBtn.addEventListener('click', () => {
         if (!node.oaksId) return;
-        this.currentRootOaksId = node.oaksId;
         this.detailEl.hidden = true;
         this.ctx.setRootPerson(node.oaksId);
-        void this.loadData();
       });
       actions.append(rootBtn);
       this.detailEl.append(actions);

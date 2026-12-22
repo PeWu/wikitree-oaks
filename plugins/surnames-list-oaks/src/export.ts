@@ -1,3 +1,4 @@
+import { annotateSvg, checkRasterSize } from 'wikitree-bridge';
 /**
  * Standalone multi-line vector SVG, high-DPI PNG, and printable HTML export pipeline
  * for the Surnames List plugin.
@@ -9,6 +10,7 @@ import type { SurnamesModel, SurnameSlot } from './surnames-model.js';
 
 export interface ExportSurnamesParams {
   model: SurnamesModel;
+  notice?: string;
   rootOaksId: string | null;
   showUnknowns: boolean;
   theme: ThemeMode;
@@ -64,7 +66,7 @@ export function renderSurnamesToSvg(
   const matBg = isDark ? '#3b1d2e' : '#fff1f2';
   const border = isDark ? '#334155' : '#cbd5e1';
   const text = isDark ? '#f1f5f9' : '#0f172a';
-  const muted = isDark ? '#94a3b8' : '#64748b';
+  const muted = isDark ? '#94a3b8' : '#475569';
   const patAccent = isDark ? '#93c5fd' : '#1d4ed8';
   const matAccent = isDark ? '#f9a8d4' : '#be185d';
 
@@ -177,7 +179,7 @@ export async function exportSurnamesList(
           ? '#0f172a'
           : '#ffffff';
 
-  const svg = renderSurnamesToSvg(
+  const chart = renderSurnamesToSvg(
     params.model,
     params.showUnknowns,
     exportTheme,
@@ -185,6 +187,7 @@ export async function exportSurnamesList(
     typeof options?.title === 'string' ? options.title : undefined,
     bgColor,
   );
+  const svg = annotateSvg(chart, params.notice);
   const safeBase = (params.rootOaksId || 'surnames').replace(/[^a-zA-Z0-9_-]+/g, '_');
 
   if (format === 'svg') {
@@ -198,6 +201,7 @@ export async function exportSurnamesList(
       typeof options?.scale === 'number' && Number.isFinite(options.scale) && options.scale > 0
         ? options.scale
         : 2;
+    checkRasterSize(svgEl, scale);
     const data = await svgToPngArrayBuffer(svgEl, {
       scale,
       backgroundColor: bgColor,
@@ -209,7 +213,7 @@ export async function exportSurnamesList(
   if (format === 'print-html') {
     const title = escapeHtml(params.messages.heading(params.model.rootName));
     const html = `<!doctype html>
-<html lang="en">
+<html lang="${params.messages.lang}">
 <head>
   <meta charset="utf-8" />
   <title>${title}</title>

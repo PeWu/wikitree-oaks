@@ -252,7 +252,9 @@ export const BAR_HEIGHT = 10;
 export function buildXTreeLayout(options: BuildXTreeOptions): XTreeLayout {
   const { people, rootNumericId, maxGenerations, mode, showUnknowns, seed, unknownLabel } = options;
   const root = people.get(rootNumericId) ?? null;
-  const rootIsFemale = root?.Gender === 'Female';
+  if (root?.Gender !== 'Female' && root?.Gender !== 'Male')
+    throw new Error('Unsupported X inheritance scenario');
+  const rootIsFemale = root.Gender === 'Female';
   const rng = createSeededRng(seed);
 
   // Build Ahnentafel map (ahnen -> person)
@@ -263,10 +265,18 @@ export function buildXTreeLayout(options: BuildXTreeOptions): XTreeLayout {
     for (let a = 1; a < limit / 2; a++) {
       const p = ahnenToPerson.get(a);
       if (!p) continue;
-      if (p.Father > 0 && people.has(p.Father)) {
+      if (
+        (!p.FatherPedigree || p.FatherPedigree === 'birth') &&
+        p.Father > 0 &&
+        people.has(p.Father)
+      ) {
         ahnenToPerson.set(2 * a, people.get(p.Father)!);
       }
-      if (p.Mother > 0 && people.has(p.Mother)) {
+      if (
+        (!p.MotherPedigree || p.MotherPedigree === 'birth') &&
+        p.Mother > 0 &&
+        people.has(p.Mother)
+      ) {
         ahnenToPerson.set(2 * a + 1, people.get(p.Mother)!);
       }
     }
@@ -425,6 +435,17 @@ export function buildXTreeLayout(options: BuildXTreeOptions): XTreeLayout {
   };
 }
 
+/** A segment travels from its source slot toward the root, stopping at its target. */
+export function segmentPath(source: number, target: number): number[] {
+  const path: number[] = [];
+  while (source >= target && target > 0) {
+    path.push(source);
+    if (source === target) return path;
+    source = Math.floor(source / 2);
+  }
+  return [];
+}
+
 export function renderXTreeToSvg(
   layout: XTreeLayout,
   theme: 'light' | 'dark',
@@ -492,7 +513,7 @@ export function renderXTreeToSvg(
     const strokeW = isSelected ? 2.2 : 1;
 
     parts.push(
-      `<g class="xt-node${isKnown ? ' is-known' : ' is-unknown'}${isSelected ? ' is-selected' : ''}" data-ahnen="${node.ahnen}"${node.oaksId ? ` data-oaks-id="${escapeXml(node.oaksId)}"` : ''} transform="translate(${node.x}, ${node.y})">`,
+      `<g ${!options.standalone && isKnown ? `role="button" tabindex="${node.ahnen === 1 ? 0 : -1}" aria-label="${escapeXml(node.displayName)}"` : ''} class="xt-node${isKnown ? ' is-known' : ' is-unknown'}${isSelected ? ' is-selected' : ''}" data-ahnen="${node.ahnen}"${node.oaksId ? ` data-oaks-id="${escapeXml(node.oaksId)}"` : ''} transform="translate(${node.x}, ${node.y})">`,
       `<rect x="0" y="0" width="${NODE_WIDTH}" height="${cardH}" rx="7" fill="${cardBg}" stroke="${stroke}" stroke-width="${strokeW}"/>`,
       `<text x="8" y="16" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="11.5" font-weight="700" fill="${isKnown ? text : muted}">${escapeXml(truncate(node.firstName, 17))}</text>`,
       `<text x="8" y="29" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="10.5" fill="${muted}">${escapeXml(truncate(node.lastName, 19))}</text>`,
@@ -505,7 +526,7 @@ export function renderXTreeToSvg(
       const sx = barX + seg.start * BAR_WIDTH;
       const sw = Math.max(1, (seg.end - seg.start) * BAR_WIDTH);
       parts.push(
-        `<rect class="xt-seg" data-source-ahnen="${seg.sourceAhnen}" x="${sx.toFixed(1)}" y="${bar1Y}" width="${sw.toFixed(1)}" height="${BAR_HEIGHT}" fill="${seg.color}" stroke="${barStroke}" stroke-width="0.6"/>`,
+        `<rect class="xt-seg" data-source-ahnen="${seg.sourceAhnen}" data-path="${segmentPath(seg.sourceAhnen, node.ahnen).join(' ')}" x="${sx.toFixed(1)}" y="${bar1Y}" width="${sw.toFixed(1)}" height="${BAR_HEIGHT}" fill="${seg.color}" stroke="${barStroke}" stroke-width="0.6"/>`,
       );
     }
 
@@ -516,7 +537,7 @@ export function renderXTreeToSvg(
         const sx = barX + seg.start * BAR_WIDTH;
         const sw = Math.max(1, (seg.end - seg.start) * BAR_WIDTH);
         parts.push(
-          `<rect class="xt-seg" data-source-ahnen="${seg.sourceAhnen}" x="${sx.toFixed(1)}" y="${bar2Y}" width="${sw.toFixed(1)}" height="${BAR_HEIGHT}" fill="${seg.color}" stroke="${barStroke}" stroke-width="0.6"/>`,
+          `<rect class="xt-seg" data-source-ahnen="${seg.sourceAhnen}" data-path="${segmentPath(seg.sourceAhnen, node.ahnen).join(' ')}" x="${sx.toFixed(1)}" y="${bar2Y}" width="${sw.toFixed(1)}" height="${BAR_HEIGHT}" fill="${seg.color}" stroke="${barStroke}" stroke-width="0.6"/>`,
         );
       }
     }

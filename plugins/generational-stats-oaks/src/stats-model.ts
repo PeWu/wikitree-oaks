@@ -76,6 +76,7 @@ export interface StatsReport {
 }
 
 export interface ComputeStatsOptions {
+  incompleteRelatives?: boolean;
   people: ReadonlyMap<number, NormalizedWikiTreePerson>;
   rootNumericId: number;
   maxGenerations: number;
@@ -94,8 +95,6 @@ const DIFF_MATRIX: readonly (readonly string[])[] = [
   ['>~', '~', '>~', '>~', '~', '>~'],
   ['<~', '<~', '~', '<~', '<~', '~'],
 ];
-const ANNOTATION_ORDER = ['<~', '<', '', '~', '>', '>~'] as const;
-const SORT_FACTOR = [-0.2, -0.1, 0.0, 0.1, 0.2, 0.3] as const;
 
 /**
  * Normalizes a partial or uncertain WikiTree date (including decade fallbacks) into an
@@ -150,7 +149,7 @@ export function formAdjustedDate(date: string | undefined, decade = '', status =
     }
   }
 
-  return { date: theDate, annotation, display };
+  return { date: theDate, annotation, display: annotation + display };
 }
 
 /**
@@ -190,7 +189,7 @@ function calculateDecimalAge(startIso: string, endIso: string): number | null {
   const e = Date.parse(`${endIso}T00:00:00Z`);
   if (!Number.isFinite(s) || !Number.isFinite(e)) return null;
   const years = (e - s) / (365.2425 * 24 * 60 * 60 * 1000);
-  if (years < -1 || years > 130) return null;
+  if (years < 0 || years > 130) return null;
   return years;
 }
 
@@ -215,15 +214,17 @@ export function computeAgeAtEvent(birth: AdjustedDate, event: AdjustedDate): Ann
   if (age === null) {
     return { age: null, annotation: '', annotatedAge: '', sortValue: -9999 };
   }
-  const whole = age < 0 ? -Math.floor(Math.abs(age)) : Math.floor(age);
+  // Feb 29 anniversaries fall on March 1 in non-leap years.
+  const whole =
+    Number(event.date.slice(0, 4)) -
+    Number(birth.date.slice(0, 4)) -
+    Number(event.date.slice(5) < birth.date.slice(5));
   const ann = statusOfDiff(birth.annotation, event.annotation);
-  const orderIdx = ANNOTATION_ORDER.indexOf(ann as (typeof ANNOTATION_ORDER)[number]);
-  const factor = orderIdx >= 0 ? SORT_FACTOR[orderIdx]! : 0;
   return {
     age,
     annotation: ann,
     annotatedAge: `${ann}${whole}`,
-    sortValue: whole + factor,
+    sortValue: age,
   };
 }
 
@@ -277,6 +278,7 @@ export function computeGenerationalStats(options: ComputeStatsOptions): StatsRep
   }
 
   // Build parent -> children and sibling indices from all loaded profiles + nested maps
+  const parentsByChild = new Map<number, Set<number>>();
   const childrenByParent = new Map<number, Set<number>>();
   const siblingsByPerson = new Map<number, Set<number>>();
   const linkChild = (parentId: number, childId: number) => {
@@ -287,6 +289,9 @@ export function computeGenerationalStats(options: ComputeStatsOptions): StatsRep
       childrenByParent.set(parentId, set);
     }
     set.add(childId);
+    const parents = parentsByChild.get(childId) ?? new Set<number>();
+    parents.add(parentId);
+    parentsByChild.set(childId, parents);
   };
   const linkSibling = (a: number, b: number) => {
     if (!a || !b || a === b) return;
@@ -320,14 +325,12 @@ export function computeGenerationalStats(options: ComputeStatsOptions): StatsRep
       }
     }
   }
-  for (const children of childrenByParent.values()) {
-    const arr = [...children];
-    for (let i = 0; i < arr.length; i++) {
-      for (let j = i + 1; j < arr.length; j++) {
-        linkSibling(arr[i]!, arr[j]!);
-        linkSibling(arr[j]!, arr[i]!);
-      }
-    }
+  // Avoid materialising every pair of siblings in broad families.
+  function siblingsOf(id: number) {
+    const siblings = new Set(siblingsByPerson.get(id));
+    for (const parent of parentsByChild.get(id) ?? [])
+      for (const child of childrenByParent.get(parent) ?? []) if (child !== id) siblings.add(child);
+    return siblings;
   }
 
   // Track generation occurrences: personId -> Map<degree, occurrenceCount>
@@ -375,7 +378,7 @@ export function computeGenerationalStats(options: ComputeStatsOptions): StatsRep
       for (const ancId of ancestorSnapshot) {
         const degs = generationsByPerson.get(ancId);
         if (!degs) continue;
-        const sibs = siblingsByPerson.get(ancId);
+        const sibs = siblingsOf(ancId);
         if (!sibs) continue;
         for (const sibId of sibs) {
           if (directAncestors.has(sibId) || !people.has(sibId)) continue;
@@ -433,7 +436,7 @@ export function computeGenerationalStats(options: ComputeStatsOptions): StatsRep
       ageAtMarriage: computeAgeAtEvent(birth, marriage),
       ageAtDeath: computeAgeAtEvent(birth, death),
       childrenCount: childrenByParent.get(p.Id)?.size ?? 0,
-      siblingsCount: siblingsByPerson.get(p.Id)?.size ?? 0,
+      siblingsCount: siblingsOf(p.Id).size,
     };
     entryCache.set(p.Id, entry);
     return entry;
@@ -443,6 +446,7 @@ export function computeGenerationalStats(options: ComputeStatsOptions): StatsRep
   let oldestMale: OldestRecord | null = null;
   let oldestFemale: OldestRecord | null = null;
 
+  const pooledLifespans = new Map<number, number>();
   const rows: GenerationRowStats[] = [];
 
   for (let deg = 0; deg <= highestDegree; deg++) {
@@ -475,6 +479,7 @@ export function computeGenerationalStats(options: ComputeStatsOptions): StatsRep
       }
       if (entry.ageAtDeath.age !== null && entry.ageAtDeath.age >= 0) {
         lifespans.push(entry.ageAtDeath.age);
+        pooledLifespans.set(p.Id, entry.ageAtDeath.age);
         const rec: OldestRecord = {
           displayName: entry.displayName,
           oaksId: entry.oaksId,
@@ -519,18 +524,24 @@ export function computeGenerationalStats(options: ComputeStatsOptions): StatsRep
       avgMarriageAge: meanRounded(marriageAges),
       genLength: null,
       avgLifespan: meanRounded(lifespans),
-      avgChildren: deg === 0 && mode === 'ancestors' ? null : meanRounded(childCounts),
-      avgSiblings: deg === 0 && mode === 'descendants' ? null : meanRounded(siblingCounts),
+      avgChildren:
+        options.incompleteRelatives || (deg === 0 && mode === 'ancestors')
+          ? null
+          : meanRounded(childCounts),
+      avgSiblings:
+        options.incompleteRelatives || (deg === 0 && mode === 'descendants')
+          ? null
+          : meanRounded(siblingCounts),
       people: genPeople,
     });
   }
 
   // Compute generation lengths between consecutive generations
   const genLengths: number[] = [];
-  const allAvgLifespans: number[] = [];
+
   for (let i = 0; i < rows.length; i++) {
     const row = rows[i]!;
-    if (row.avgLifespan !== null) allAvgLifespans.push(row.avgLifespan);
+
     if (i > 0) {
       const prev = rows[i - 1]!;
       if (prev.avgBirthYear !== null && row.avgBirthYear !== null) {
@@ -554,7 +565,7 @@ export function computeGenerationalStats(options: ComputeStatsOptions): StatsRep
     includeSiblings,
     rows,
     overallAvgGenLength: meanRounded(genLengths),
-    overallAvgLifespan: meanRounded(allAvgLifespans),
+    overallAvgLifespan: meanRounded([...pooledLifespans.values()]),
     oldestOverall,
     oldestMale,
     oldestFemale,

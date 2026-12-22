@@ -157,3 +157,26 @@ describe('Lineage Matrix layout & SVG export', () => {
     expect(pl.statusSummary(5, 12)).toBe('5 pokoleń · 12 osób');
   });
 });
+
+it.each([0, 1, 2])('separates unknown co-parents with %i recorded spouses', (n) => {
+  const people = makeFamilyPeople();
+  const root = people.get('1')!;
+  root.Spouses = Object.fromEntries(Object.entries(root.Spouses!).slice(0, n));
+  people.get('5')!.Mother = 0;
+  if (!n) people.get('4')!.Mother = 0;
+  const layout = buildLineageMatrixLayout(people, '1', 2, getMessages('en'));
+  const unions = layout.columns.filter((c) => c.type === 'family');
+  expect(unions.find((u) => !u.spouseId)?.children.map((c) => c.Id)).toEqual(n ? [5] : [4, 5]);
+  if (n) expect(unions.find((u) => u.spouseId === '2')?.children.map((c) => c.Id)).toEqual([4]);
+  expect([...layout.connectors.values()].some((c) => c.label?.includes('unknown co-parent'))).toBe(
+    true,
+  );
+  const svg = renderMatrixToSvg(layout, people, {
+    theme: 'light',
+    messages: getMessages('en'),
+    showYears: false,
+    compact: false,
+  });
+  expect(svg).toContain('unknown co-parent');
+  expect(svg.match(/★/g)).toHaveLength(2);
+});

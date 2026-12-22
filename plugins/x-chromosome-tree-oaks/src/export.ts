@@ -1,3 +1,4 @@
+import { annotateSvg, checkRasterSize } from 'wikitree-bridge';
 /**
  * SVG, PNG, and printable HTML export helpers for `x-chromosome-tree-oaks`.
  */
@@ -10,6 +11,7 @@ import { renderXTreeToSvg, type XTreeLayout } from './xtree-model.js';
 /** Exports the active X-Chromosome Tree layout as SVG, PNG, or printable HTML. */
 export async function exportXTree(params: {
   layout: XTreeLayout | null;
+  notice?: string;
   rootOaksId: string | null;
   theme: ThemeMode;
   messages: XTreeMessages;
@@ -22,10 +24,11 @@ export async function exportXTree(params: {
   }
 
   const exportTheme: ThemeMode = format === 'print-html' ? 'light' : theme;
-  const svg = renderXTreeToSvg(layout, exportTheme, messages, {
+  const chart = renderXTreeToSvg(layout, exportTheme, messages, {
     standalone: true,
     title: typeof options?.title === 'string' ? options.title : undefined,
   });
+  const svg = annotateSvg(chart, params.notice);
   const safeBase = (rootOaksId || 'xtree').replace(/[^a-zA-Z0-9_-]+/g, '_');
 
   if (format === 'svg') {
@@ -42,6 +45,7 @@ export async function exportXTree(params: {
         : exportTheme === 'dark'
           ? '#0f172a'
           : '#ffffff';
+    checkRasterSize(svgEl, scale);
     const data = await svgToPngArrayBuffer(svgEl, {
       scale,
       backgroundColor,
@@ -56,7 +60,7 @@ export async function exportXTree(params: {
         ? messages.headingProbability(layout.rootName)
         : messages.headingRandom(layout.rootName);
     const html = `<!doctype html>
-<html lang="en">
+<html lang="${params.messages.lang}">
 <head>
   <meta charset="utf-8" />
   <title>${escapeHtml(heading)}</title>

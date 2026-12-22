@@ -1,3 +1,4 @@
+import { annotateSvg, checkRasterSize } from 'wikitree-bridge';
 /**
  * Standalone vector SVG, high-DPI PNG, and printable HTML export pipeline
  * for Generational Statistics.
@@ -9,6 +10,7 @@ import type { StatsReport } from './stats-model.js';
 
 export interface ExportStatsParams {
   report: StatsReport;
+  notice?: string;
   rootOaksId: string | null;
   theme: ThemeMode;
   messages: StatsMessages;
@@ -31,7 +33,7 @@ export function renderStatsToSvg(
   const headerBg = isDark ? '#1e293b' : '#f1f5f9';
   const border = isDark ? '#334155' : '#cbd5e1';
   const text = isDark ? '#f1f5f9' : '#0f172a';
-  const muted = isDark ? '#94a3b8' : '#64748b';
+  const muted = isDark ? '#94a3b8' : '#475569';
   const accent = isDark ? '#38bdf8' : '#0369a1';
 
   const pad = 20;
@@ -188,13 +190,14 @@ export async function exportStatsReport(
           ? '#0f172a'
           : '#ffffff';
 
-  const svg = renderStatsToSvg(
+  const chart = renderStatsToSvg(
     params.report,
     exportTheme,
     params.messages,
     typeof options?.title === 'string' ? options.title : undefined,
     bgColor,
   );
+  const svg = annotateSvg(chart, params.notice);
   const safeBase = (params.rootOaksId || 'stats').replace(/[^a-zA-Z0-9_-]+/g, '_');
 
   if (format === 'svg') {
@@ -208,6 +211,7 @@ export async function exportStatsReport(
       typeof options?.scale === 'number' && Number.isFinite(options.scale) && options.scale > 0
         ? options.scale
         : 2;
+    checkRasterSize(svgEl, scale);
     const data = await svgToPngArrayBuffer(svgEl, {
       scale,
       backgroundColor: bgColor,
@@ -219,7 +223,7 @@ export async function exportStatsReport(
   if (format === 'print-html') {
     const title = escapeHtml(`${params.messages.title} — ${params.report.rootName}`);
     const html = `<!doctype html>
-<html lang="en">
+<html lang="${params.messages.lang}">
 <head>
   <meta charset="utf-8" />
   <title>${title}</title>

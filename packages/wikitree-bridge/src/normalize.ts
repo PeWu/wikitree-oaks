@@ -26,6 +26,8 @@ export interface NormalizedWikiTreePerson extends WikiTreePerson {
   DeathDateDecade: string;
   BirthLocation: string;
   DeathLocation: string;
+  FatherPedigree?: string;
+  MotherPedigree?: string;
   Father: number;
   Mother: number;
   IsLiving: number;
@@ -276,6 +278,18 @@ export function mergeNormalizedPerson(
     LastNameAtBirth: incoming.LastNameAtBirth || existing.LastNameAtBirth,
     LastNameCurrent: incoming.LastNameCurrent || existing.LastNameCurrent,
     Gender: incoming.Gender || existing.Gender,
+    DataStatus: {
+      ...existing.DataStatus,
+      ...incoming.DataStatus,
+      BirthDate:
+        incoming.BirthDate === '0000-00-00'
+          ? existing.DataStatus.BirthDate
+          : incoming.DataStatus.BirthDate,
+      DeathDate:
+        incoming.DeathDate === '0000-00-00'
+          ? existing.DataStatus.DeathDate
+          : incoming.DataStatus.DeathDate,
+    },
     BirthDate:
       incoming.BirthDate && incoming.BirthDate !== '0000-00-00'
         ? incoming.BirthDate

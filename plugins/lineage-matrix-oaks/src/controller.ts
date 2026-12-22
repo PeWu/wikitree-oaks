@@ -12,7 +12,13 @@ import type {
   SettingsValues,
   ThemeMode,
 } from '@oaksjs/plugin';
-import { createRenderController, injectStyle, isCancelledError } from '@oaksjs/plugin/helpers';
+import { ViewChrome, ViewScope } from 'wikitree-bridge';
+import {
+  applyOaksTheme,
+  createRenderController,
+  injectStyle,
+  isCancelledError,
+} from '@oaksjs/plugin/helpers';
 import {
   createWikiTreeBridge,
   type NormalizedWikiTreePerson,
@@ -119,6 +125,15 @@ function createGenderSvg(gender: string, messages: Messages): HTMLElement {
 export class LineageMatrixController {
   private readonly ctx: OaksPluginContext<'wikitree'>;
   private readonly bridge: WikiTreeOaksBridge;
+  private scope = new ViewScope();
+  private readonly chrome = new ViewChrome();
+  private style?: HTMLStyleElement;
+  private get notice() {
+    return this.scope.notice(this.messages.lang);
+  }
+  private refreshChrome() {
+    this.chrome.update(this.messages, this.notice, this.selectedOaksId, this.currentRootOaksId);
+  }
   private readonly renderCtrl = createRenderController();
 
   private rootEl!: HTMLElement;
@@ -131,6 +146,7 @@ export class LineageMatrixController {
   private zoomStageEl!: HTMLElement;
   private emptyEl!: HTMLElement;
   private zoomLabelEl!: HTMLButtonElement;
+  private resizeObserver?: ResizeObserver;
   private userAdjustedZoom = false;
 
   private settings: PluginSettings;
@@ -167,13 +183,28 @@ export class LineageMatrixController {
   }
 
   /** Injects styles, mounts DOM chrome, binds interactions, and loads the initial root person. */
-  async mount(): Promise<void> {
-    injectStyle(stylesCss, 'lineage-matrix-oaks-styles');
-    document.documentElement.dataset.theme = this.theme;
+  mount(): void {
+    this.style = injectStyle(stylesCss, 'lineage-matrix-oaks-styles');
+    applyOaksTheme(this.theme);
     this.buildShell();
+    this.chrome.mount(() => {
+      if (this.selectedOaksId) this.ctx.setRootPerson(this.selectedOaksId);
+    });
+    this.refreshChrome();
     this.bindInteractions();
+    this.resizeObserver = new ResizeObserver(([entry]) => {
+      if (
+        !this.destroyed &&
+        !this.userAdjustedZoom &&
+        entry &&
+        entry.contentRect.width > 0 &&
+        entry.contentRect.height > 0
+      )
+        this.fitZoomToViewport();
+    });
+    this.resizeObserver.observe(this.scrollerEl);
     this.applySettingsToDom();
-    await this.loadRoot(this.currentRootOaksId);
+    void this.loadRoot(this.currentRootOaksId);
   }
 
   /** Switches the matrix root person and reloads their descendant neighborhood. */
@@ -185,6 +216,7 @@ export class LineageMatrixController {
   /** Highlights the currently selected person across the rendered grid. */
   setSelected(personId: string | null): void {
     this.selectedOaksId = personId;
+    this.refreshChrome();
     this.syncSelectedClasses();
   }
 
@@ -203,12 +235,13 @@ export class LineageMatrixController {
   /** Updates the active light/dark theme attribute. */
   setTheme(theme: ThemeMode): void {
     this.theme = theme === 'dark' ? 'dark' : 'light';
-    document.documentElement.dataset.theme = this.theme;
+    applyOaksTheme(this.theme);
   }
 
   /** Switches UI language, pushes an updated settings schema, and re-renders localized labels. */
   setLocale(locale: string): void {
     this.messages = getMessages(locale);
+    this.refreshChrome();
     this.ctx.setSettingsSchema(buildSettingsSchema(locale));
     this.refreshLocalizedChrome();
     if (this.layout && this.currentRootNumericId) {
@@ -236,6 +269,7 @@ export class LineageMatrixController {
         layout: this.layout,
         people: this.people,
         rootOaksId: this.currentRootOaksId,
+        notice: this.notice,
         rootNumericId: this.currentRootNumericId,
         theme: this.theme,
         showYears: this.settings.showYears,
@@ -252,13 +286,16 @@ export class LineageMatrixController {
     this.destroyed = true;
     this.renderCtrl.cancel();
     this.bridge.destroy();
+    this.resizeObserver?.disconnect();
+    this.style?.remove();
+    this.chrome.destroy();
     window.removeEventListener('pointermove', this.onPointerMove);
     window.removeEventListener('pointerup', this.onPointerUp);
     window.removeEventListener('pointercancel', this.onPointerUp);
   }
 
   private buildShell(): void {
-    const mountTarget = document.getElementById('app') ?? document.body;
+    const mountTarget = document.getElementById('app')!;
 
     this.rootEl = document.createElement('section');
     this.rootEl.className = 'lm-root';
@@ -320,6 +357,7 @@ export class LineageMatrixController {
     this.zoomLabelEl.className = 'lm-toolbar-btn lm-zoom-label';
     this.zoomLabelEl.textContent = '100%';
     this.zoomLabelEl.title = this.messages.zoomReset;
+    this.zoomLabelEl.setAttribute('aria-label', this.messages.zoomReset);
     this.zoomLabelEl.addEventListener('click', () => this.setZoom(1, true));
 
     const zoomInBtn = document.createElement('button');
@@ -334,10 +372,11 @@ export class LineageMatrixController {
     fitBtn.type = 'button';
     fitBtn.className = 'lm-toolbar-btn';
     fitBtn.textContent = '⤢';
-    fitBtn.title = this.messages.zoomReset;
-    fitBtn.setAttribute('aria-label', this.messages.zoomReset);
+    fitBtn.title = this.messages.zoomFit;
+    fitBtn.setAttribute('aria-label', this.messages.zoomFit);
     fitBtn.addEventListener('click', () => {
       this.userAdjustedZoom = false;
+      this.scrollerEl.scrollTop = this.scrollerEl.scrollLeft = 0;
       this.fitZoomToViewport();
     });
 
@@ -378,6 +417,16 @@ export class LineageMatrixController {
   private refreshLocalizedChrome(): void {
     this.rootEl.setAttribute('aria-label', this.messages.title);
     this.renderLegend();
+    const labels = [
+      this.messages.zoomOut,
+      this.messages.zoomReset,
+      this.messages.zoomIn,
+      this.messages.zoomFit,
+    ];
+    this.rootEl.querySelectorAll<HTMLButtonElement>('.lm-toolbar-btn').forEach((btn, i) => {
+      btn.title = labels[i]!;
+      btn.setAttribute('aria-label', btn.title);
+    });
   }
 
   private applySettingsToDom(): void {
@@ -413,7 +462,7 @@ export class LineageMatrixController {
 
   private fitZoomToViewport(): void {
     const grid = this.zoomStageEl.firstElementChild as HTMLElement | null;
-    if (!grid) return;
+    if (!grid || this.scrollerEl.clientWidth <= 0) return;
     const availW = Math.max(200, this.scrollerEl.clientWidth - 28);
     const naturalW = grid.scrollWidth || grid.offsetWidth;
     if (naturalW > availW) {
@@ -482,6 +531,7 @@ export class LineageMatrixController {
       if (personCell?.dataset.oaksId) {
         const oaksId = personCell.dataset.oaksId;
         this.selectedOaksId = oaksId;
+        this.refreshChrome();
         this.syncSelectedClasses();
         this.ctx.selectPerson(oaksId);
       }
@@ -531,6 +581,7 @@ export class LineageMatrixController {
     const dx = event.clientX - this.dragStartX;
     const dy = event.clientY - this.dragStartY;
     if (!this.didDrag && Math.hypot(dx, dy) > 4) {
+      this.userAdjustedZoom = true;
       this.didDrag = true;
       this.scrollerEl.classList.add('is-panning');
     }
@@ -547,54 +598,64 @@ export class LineageMatrixController {
   };
 
   private navigateToRoot(oaksId: string): void {
-    this.currentRootOaksId = oaksId;
-    this.ctx.setRootPerson(oaksId);
-    void this.loadRoot(oaksId);
+    if (oaksId !== this.currentRootOaksId) this.ctx.setRootPerson(oaksId);
   }
 
-  private addPeople(record: Record<string, NormalizedWikiTreePerson>): void {
+  private addPeople(
+    target: Map<string, NormalizedWikiTreePerson>,
+    record: Record<string, NormalizedWikiTreePerson>,
+  ): void {
     for (const person of Object.values(record)) {
       if (person?.Id != null && person.Id > 0) {
         const id = String(person.Id);
-        const existing = this.people.get(id);
-        this.people.set(id, existing ? { ...existing, ...person } : person);
+        const existing = target.get(id);
+        target.set(id, existing ? { ...existing, ...person } : person);
       }
     }
   }
 
   private async loadSpouses(
+    target: Map<string, NormalizedWikiTreePerson>,
+    signal: AbortSignal,
+    scope: ViewScope,
     peopleList: NormalizedWikiTreePerson[],
     isCurrent: () => boolean,
   ): Promise<void> {
     const relatedIds = peopleList.flatMap((person) => getSpouseEntries(person).map(({ id }) => id));
-    const missingSpouseIds = [...new Set(relatedIds.filter((id) => !this.people.has(id)))];
+    const missingSpouseIds = [...new Set(relatedIds.filter((id) => !target.has(id)))];
     if (missingSpouseIds.length === 0) return;
 
     try {
-      const [status, , spouses] = await this.bridge.WikiTreeAPI.getPeople(
+      const { people: spouses } = await this.bridge.getScopedPeople(
         APP_ID,
         missingSpouseIds,
         PROFILE_FIELDS,
-        { limit: 1000 },
+        { signal, scope, limit: 1000 },
       );
       if (!isCurrent() || this.destroyed) return;
-      if (status) throw new Error(status);
-      this.addPeople(spouses);
+
+      this.addPeople(target, spouses);
+      if (missingSpouseIds.some((id) => !target.has(id))) scope.missingRelatives = true;
     } catch (err) {
       if (isCancelledError(err) || !isCurrent() || this.destroyed) return;
-      this.showBanner('warning', this.messages.warningSpouses);
+      scope.missingRelatives = true;
     }
   }
 
   private async loadRoot(oaksPersonId: string | null): Promise<void> {
-    const { isCurrent } = this.renderCtrl.begin();
+    const { isCurrent, signal } = this.renderCtrl.begin();
+    const scope = new ViewScope();
+    this.scope = scope;
+    this.bridge.clearCache();
+    this.people.clear();
+    this.layout = null;
+    this.currentRootNumericId = null;
+    this.refreshChrome();
+    this.zoomStageEl.replaceChildren();
     this.clearBanner();
     this.parentBarEl.hidden = true;
 
     if (!oaksPersonId) {
-      this.people.clear();
-      this.layout = null;
-      this.currentRootNumericId = null;
       this.zoomStageEl.replaceChildren();
       this.statusEl.textContent = '';
       this.showEmpty(this.messages.emptyNoRoot);
@@ -603,43 +664,41 @@ export class LineageMatrixController {
 
     const genCount = this.settings.generations;
     this.statusEl.textContent = this.messages.loadingGenerations(genCount);
-    if (!this.layout) {
-      this.showEmpty(this.messages.loading);
-    }
+    this.showEmpty(this.messages.loading);
 
     try {
-      const rootNumericId = await this.bridge.resolveNumericRootId(oaksPersonId);
+      const rootNumericId = await this.bridge.resolveNumericRootId(oaksPersonId, signal, scope);
       if (!isCurrent() || this.destroyed) return;
 
-      const [status, , peopleRecord] = await this.bridge.WikiTreeAPI.getPeople(
+      const { people: peopleRecord } = await this.bridge.getScopedPeople(
         APP_ID,
         [rootNumericId],
         PROFILE_FIELDS,
-        { descendants: genCount - 1, limit: 1000 },
+        { signal, scope, descendants: genCount - 1, limit: 1000 },
       );
       if (!isCurrent() || this.destroyed) return;
-      if (status) throw new Error(status);
 
       const loadedValues = Object.values(peopleRecord);
       if (loadedValues.length === 0) {
         throw new Error(`No family data returned for ${oaksPersonId}`);
       }
 
-      this.people = new Map();
-      this.addPeople(peopleRecord);
-      await this.loadSpouses(loadedValues, isCurrent);
+      const pending = new Map<string, NormalizedWikiTreePerson>();
+      this.addPeople(pending, peopleRecord);
+      if (!pending.has(rootNumericId)) throw new Error('Missing requested root');
+      await this.loadSpouses(pending, signal, scope, loadedValues, isCurrent);
       if (!isCurrent() || this.destroyed) return;
 
-      const resolvedRootKey = this.people.has(rootNumericId)
-        ? rootNumericId
-        : String(loadedValues[0]!.Id);
-      this.currentRootNumericId = resolvedRootKey;
+      this.people = pending;
 
-      this.layout = buildLineageMatrixLayout(this.people, resolvedRootKey, genCount, this.messages);
+      this.currentRootNumericId = rootNumericId;
 
+      this.layout = buildLineageMatrixLayout(this.people, rootNumericId, genCount, this.messages);
+
+      this.refreshChrome();
       this.hideEmpty();
       this.renderMatrix();
-      this.renderParentJumpBar(this.people.get(resolvedRootKey));
+      this.renderParentJumpBar(this.people.get(rootNumericId));
     } catch (err) {
       if (isCancelledError(err) || !isCurrent() || this.destroyed) return;
       this.people.clear();
@@ -741,7 +800,14 @@ export class LineageMatrixController {
 
         const genderIcon = createGenderSvg(person.Gender, this.messages);
 
-        const nameSpan = document.createElement('span');
+        const nameSpan = document.createElement('button');
+        nameSpan.type = 'button';
+        nameSpan.addEventListener('keydown', (event) => {
+          if (event.key === 'Enter') {
+            event.preventDefault();
+            if (!event.repeat && !isFocus) this.navigateToRoot(oaksId);
+          }
+        });
         nameSpan.className = 'lm-person-name';
         nameSpan.textContent = getPersonLabel(this.people, numericId);
         nameSpan.title = person.LongNamePrivate || nameSpan.textContent;
@@ -790,6 +856,16 @@ export class LineageMatrixController {
         if (connector.kind === 'parent' && connector.personId) {
           cell.dataset.personId = connector.personId;
           cell.title = this.messages.makeRootTitle;
+          if (connector.personId !== this.currentRootNumericId) {
+            cell.tabIndex = 0;
+            cell.setAttribute('role', 'button');
+            cell.addEventListener('keydown', (e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                if (!e.repeat) cell.click();
+              }
+            });
+          }
         }
         const marker = document.createElement('span');
         marker.className =
@@ -839,10 +915,24 @@ export class LineageMatrixController {
       const toggle = (on: boolean) => {
         for (const el of lit) el.classList.toggle('is-highlighted', on);
       };
+      personCell.addEventListener('focusin', () => toggle(true));
+      personCell.addEventListener('focusout', () => toggle(false));
       personCell.addEventListener('mouseenter', () => toggle(true));
       personCell.addEventListener('mouseleave', () => toggle(false));
     }
 
+    const controls = [...grid.querySelectorAll<HTMLElement>('button,[role="button"]')];
+    controls.forEach((control, index) => {
+      control.tabIndex = index === 0 ? 0 : -1;
+      control.addEventListener('keydown', (event) => {
+        if (!['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(event.key)) return;
+        event.preventDefault();
+        const direction = event.key === 'ArrowUp' || event.key === 'ArrowLeft' ? -1 : 1;
+        const next = controls[(index + direction + controls.length) % controls.length]!;
+        for (const item of controls) item.tabIndex = item === next ? 0 : -1;
+        next.focus();
+      });
+    });
     this.zoomStageEl.replaceChildren(grid);
 
     // Whole-pixel column widths keep 1px borders crisp

@@ -128,3 +128,42 @@ describe('WikiTree X-Chromosome Tree', () => {
     expect(svg).toContain('&lt;script&gt;');
   });
 });
+
+it.each([true, false])(
+  'rejects unsupported scenarios and excludes explicit non-birth parents (placeholders %s)',
+  (showUnknowns) => {
+    const root = normalizeWikiTreePerson({ Id: 1, Name: 'I1', Father: 2, Mother: 3 });
+    const people = new Map([
+      [1, root],
+      [2, normalizeWikiTreePerson({ Id: 2, Name: 'I2' })],
+      [3, normalizeWikiTreePerson({ Id: 3, Name: 'I3' })],
+    ]);
+    const options = {
+      people,
+      rootNumericId: 1,
+      maxGenerations: 3,
+      mode: 'probability' as const,
+      showUnknowns,
+      seed: 42,
+      unknownLabel: '?',
+    };
+    for (const gender of ['', 'X', 'Unknown']) {
+      root.Gender = gender;
+      expect(() => buildXTreeLayout(options)).toThrow();
+    }
+    root.Gender = 'Female';
+    root.FatherPedigree = 'adopted';
+    expect(buildXTreeLayout(options).nodesByAhnen.get(2)?.person).toBeFalsy();
+    root.FatherPedigree = 'birth';
+    expect(buildXTreeLayout(options).nodesByAhnen.get(2)?.person?.Id).toBe(2);
+    root.Gender = 'Male';
+    expect(buildXTreeLayout(options).nodesByAhnen.has(2)).toBe(false);
+    expect(buildXTreeLayout(options).nodesByAhnen.get(3)?.person?.Id).toBe(3);
+  },
+);
+it('limits segment traces to the ordered path between source and target', async () => {
+  const { segmentPath } = await import('./xtree-model.js');
+  expect(segmentPath(14, 1)).toEqual([14, 7, 3, 1]);
+  expect(segmentPath(14, 7)).toEqual([14, 7]);
+  expect(segmentPath(14, 2)).toEqual([]);
+});

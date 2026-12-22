@@ -6,42 +6,47 @@
  */
 /// <reference types="@oaksjs/plugin/assets" />
 
-import { createPlugin } from '@oaksjs/plugin';
+import type { OaksPluginCallbacks } from '@oaksjs/plugin';
+import { autoMountPlugin } from '@oaksjs/plugin/helpers';
 import { StatsController } from './controller.js';
 import { buildSettingsSchema } from './settings.js';
 
-let controller: StatsController | null = null;
+export function createStatsPluginCallbacks(): OaksPluginCallbacks<'wikitree'> {
+  let controller: StatsController | null = null;
 
-createPlugin<'wikitree'>({
-  async onInit(init, ctx) {
-    controller = new StatsController(init, ctx);
-    await controller.mount();
-    return {
-      settingsSchema: buildSettingsSchema(init.locale),
-      supportedExports: ['svg', 'png', 'print-html'],
-    };
-  },
-  async onRootPersonChange(personId) {
-    await controller?.setRoot(personId);
-  },
-  onSelectedPersonChange(personId) {
-    controller?.setSelected(personId);
-  },
-  async onSettingsChange(settings) {
-    await controller?.updateSettings(settings);
-  },
-  onThemeChange(theme) {
-    controller?.setTheme(theme);
-  },
-  onLocaleChange(locale) {
-    controller?.setLocale(locale);
-  },
-  async onExport(format, options) {
-    if (!controller) throw new Error('Plugin not initialized');
-    return controller.handleExport(format, options);
-  },
-  onDestroy() {
-    controller?.destroy();
-    controller = null;
-  },
-});
+  return {
+    onInit(init, ctx) {
+      controller = new StatsController(init, ctx);
+      controller.mount();
+      return {
+        settingsSchema: buildSettingsSchema(init.locale),
+        supportedExports: ['svg', 'png', 'print-html'],
+      };
+    },
+    // The SDK serializes notifications. Let a newer root abort in-flight data work.
+    onRootPersonChange(personId) {
+      void controller?.setRoot(personId);
+    },
+    onSelectedPersonChange(personId) {
+      controller?.setSelected(personId);
+    },
+    onSettingsChange(settings) {
+      void controller?.updateSettings(settings);
+    },
+    onThemeChange(theme) {
+      controller?.setTheme(theme);
+    },
+    onLocaleChange(locale) {
+      controller?.setLocale(locale);
+    },
+    async onExport(format, options) {
+      if (!controller) throw new Error('Plugin not initialized');
+      return controller.handleExport(format, options);
+    },
+    onDestroy() {
+      controller?.destroy();
+      controller = null;
+    },
+  };
+}
+autoMountPlugin(createStatsPluginCallbacks);

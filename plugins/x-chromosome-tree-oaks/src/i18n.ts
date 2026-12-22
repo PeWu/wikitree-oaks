@@ -3,6 +3,7 @@
  */
 
 export interface XTreeMessages {
+  lang: 'en' | 'pl';
   title: string;
   randomizeBtn: string;
   loading: string;
@@ -28,6 +29,7 @@ export interface XTreeMessages {
 }
 
 const EN: XTreeMessages = {
+  lang: 'en',
   title: 'X-Chromosome Tree',
   randomizeBtn: 'Randomize',
   loading: 'Building X-chromosome inheritance tree…',
@@ -55,6 +57,7 @@ const EN: XTreeMessages = {
 };
 
 const PL: XTreeMessages = {
+  lang: 'pl',
   title: 'Drzewo chromosomu X',
   randomizeBtn: 'Losuj ponownie',
   loading: 'Budowanie drzewa dziedziczenia chromosomu X…',

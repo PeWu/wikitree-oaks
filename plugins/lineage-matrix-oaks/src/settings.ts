@@ -26,16 +26,15 @@ export function buildSettingsSchema(locale: string): SettingsSchema {
         fields: [
           {
             key: 'generations',
-            type: 'select',
+            type: 'number',
             label: isPl ? 'Liczba pokoleń' : 'Generations',
             description: isPl
               ? 'Liczba pokoleń potomków w macierzy (2–10).'
               : 'Number of descendant generations to include in the matrix (2–10).',
-            default: String(DEFAULT_GENERATIONS),
-            options: Array.from({ length: MAX_GENERATIONS - MIN_GENERATIONS + 1 }, (_, i) => {
-              const n = String(MIN_GENERATIONS + i);
-              return { value: n, label: n };
-            }),
+            default: DEFAULT_GENERATIONS,
+            min: MIN_GENERATIONS,
+            max: MAX_GENERATIONS,
+            step: 1,
           },
           {
             key: 'showYears',

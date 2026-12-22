@@ -5,9 +5,9 @@
   --st-surface: #f8fafc;
   --st-surface-alt: #f1f5f9;
   --st-text: #0f172a;
-  --st-muted: #64748b;
+  --st-muted: #475569;
   --st-border: #cbd5e1;
-  --st-accent: #0369a1;
+  --st-accent: var(--oaks-accent);
   --st-accent-bg: #e0f2fe;
   --st-row-hover: #f1f5f9;
   --st-selected: #dbeafe;
@@ -22,7 +22,7 @@
   --st-text: #f1f5f9;
   --st-muted: #94a3b8;
   --st-border: #334155;
-  --st-accent: #38bdf8;
+  --st-accent: var(--oaks-accent);
   --st-accent-bg: rgba(56, 189, 248, 0.16);
   --st-row-hover: #1e293b;
   --st-selected: #1e3a5f;
@@ -287,4 +287,30 @@ body {
   background: var(--st-danger-bg);
   color: var(--st-danger-text);
   font-size: 12.5px;
+}
+
+#app {
+  height: 100%;
+}
+#app :focus-visible {
+  outline: 2px solid var(--oaks-accent);
+  outline-offset: 1px;
+}
+.wt-promote {
+  align-self: flex-start;
+  margin: 4px 12px;
+  padding: 4px 8px;
+  color: var(--oaks-accent);
+  background: transparent;
+  border: 1px solid currentColor;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.st-sort-th button {
+  font: inherit;
+  padding: 0;
+  color: inherit;
+  background: transparent;
+  border: none;
+  cursor: pointer;
 }

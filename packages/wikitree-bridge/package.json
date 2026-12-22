@@ -16,6 +16,6 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@oaksjs/plugin": "^0.1.2"
+    "@oaksjs/plugin": "^0.1.9"
   }
 }

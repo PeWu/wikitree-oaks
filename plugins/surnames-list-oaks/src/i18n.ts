@@ -3,6 +3,7 @@
  */
 
 export interface SurnamesMessages {
+  lang: 'en' | 'pl';
   title: string;
   paternal: string;
   maternal: string;
@@ -28,6 +29,7 @@ function pluralPl(n: number, one: string, few: string, many: string): string {
 }
 
 const EN: SurnamesMessages = {
+  lang: 'en',
   title: 'Ancestor Surnames',
   paternal: 'Paternal',
   maternal: 'Maternal',
@@ -43,6 +45,7 @@ const EN: SurnamesMessages = {
 };
 
 const PL: SurnamesMessages = {
+  lang: 'pl',
   title: 'Nazwiska przodków',
   paternal: 'Ze strony ojca',
   maternal: 'Ze strony matki',

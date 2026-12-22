@@ -3,6 +3,7 @@
  */
 
 export interface StatsMessages {
+  lang: 'en' | 'pl';
   title: string;
   ancestors: string;
   descendants: string;
@@ -48,6 +49,7 @@ export interface StatsMessages {
 }
 
 const EN: StatsMessages = {
+  lang: 'en',
   title: 'Generational Statistics',
   ancestors: 'Ancestors',
   descendants: 'Descendants',
@@ -102,6 +104,7 @@ const EN: StatsMessages = {
 };
 
 const PL: StatsMessages = {
+  lang: 'pl',
   title: 'Statystyki pokoleniowe',
   ancestors: 'Przodkowie',
   descendants: 'Potomkowie',

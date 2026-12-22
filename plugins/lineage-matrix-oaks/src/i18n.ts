@@ -5,6 +5,7 @@
 export type SupportedLocale = 'en' | 'pl';
 
 export interface Messages {
+  lang: 'en' | 'pl';
   title: string;
   loading: string;
   loadingGenerations: (n: number) => string;
@@ -27,6 +28,7 @@ export interface Messages {
   legendChild: string;
   zoomIn: string;
   zoomOut: string;
+  zoomFit: string;
   zoomReset: string;
   generationHeader: (n: number) => string;
 }
@@ -43,6 +45,7 @@ function pluralPl(n: number, one: string, few: string, many: string): string {
 }
 
 const EN: Messages = {
+  lang: 'en',
   title: 'Lineage Matrix',
   loading: 'Loading family matrix…',
   loadingGenerations: (n) => `Loading ${n} generations…`,
@@ -56,7 +59,7 @@ const EN: Messages = {
   jumpToMother: (name) => `↑ Mother: ${name}`,
   makeRootTitle: 'Make this person the starting point',
   focusPersonTitle: 'Set as root person',
-  unknownSpouse: 'an unknown spouse',
+  unknownSpouse: 'an unknown co-parent',
   spouseLabel: 'Spouse',
   genderMale: 'Male',
   genderFemale: 'Female',
@@ -66,11 +69,13 @@ const EN: Messages = {
   legendChild: 'Child',
   zoomIn: 'Zoom in',
   zoomOut: 'Zoom out',
+  zoomFit: 'Fit to view',
   zoomReset: 'Reset zoom',
   generationHeader: (n) => `Gen ${n}`,
 };
 
 const PL: Messages = {
+  lang: 'pl',
   title: 'Macierz potomków',
   loading: 'Wczytywanie macierzy rodziny…',
   loadingGenerations: (n) => `Wczytywanie ${n} pokoleń…`,
@@ -84,7 +89,7 @@ const PL: Messages = {
   jumpToMother: (name) => `↑ Matka: ${name}`,
   makeRootTitle: 'Ustaw tę osobę jako punkt początkowy',
   focusPersonTitle: 'Ustaw jako osobę główną',
-  unknownSpouse: 'nieznany małżonek',
+  unknownSpouse: 'nieznany drugi rodzic',
   spouseLabel: 'Małżonek',
   genderMale: 'Mężczyzna',
   genderFemale: 'Kobieta',
@@ -94,6 +99,7 @@ const PL: Messages = {
   legendChild: 'Dziecko',
   zoomIn: 'Powiększ',
   zoomOut: 'Pomniejsz',
+  zoomFit: 'Dopasuj widok',
   zoomReset: 'Resetuj powiększenie',
   generationHeader: (n) => `Pok. ${n}`,
 };

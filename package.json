@@ -9,8 +9,8 @@
     "url": "https://github.com/PeWu/wikitree-oaks.git"
   },
   "scripts": {
-    "typecheck": "pnpm -r typecheck",
-    "test": "pnpm -r test",
+    "typecheck": "pnpm -r typecheck && tsc -p tests",
+    "test": "pnpm -r test && vitest run tests",
     "build:packages": "pnpm --filter './packages/*' build",
     "build": "pnpm build:packages && pnpm --filter './plugins/*' build",
     "validate": "pnpm --filter './plugins/*' validate",
@@ -18,7 +18,11 @@
     "format:check": "prettier --check ."
   },
   "devDependencies": {
-    "@oaksjs/devtools": "^0.3.0",
+    "@oaksjs/datasource": "^0.2.7",
+    "@oaksjs/devtools": "^0.3.4",
+    "@oaksjs/plugin": "^0.1.9",
+    "@oaksjs/shell": "^0.2.7",
+    "happy-dom": "^20.14.6",
     "prettier": "^3.5.3",
     "typescript": "^5.8.3",
     "vitest": "^3.2.4"

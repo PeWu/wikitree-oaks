@@ -131,3 +131,53 @@ describe('Generational Statistics', () => {
     expect(buildSettingsSchema('pl').sections[0]?.title).toBe('Statystyki pokoleniowe');
   });
 });
+
+it('counts birthdays, retains precision for sorting, and annotates estimates and bounds', async () => {
+  const { computeAgeAtEvent, formAdjustedDate } = await import('./stats-model.js');
+  const age = (start: string, end: string) =>
+    computeAgeAtEvent(formAdjustedDate(start), formAdjustedDate(end));
+  expect(age('1900-01-01', '1901-01-01').annotatedAge).toBe('1');
+  expect(age('2000-02-29', '2001-02-28').annotatedAge).toBe('0');
+  expect(age('2000-02-29', '2001-03-01').annotatedAge).toBe('1');
+  expect(age('1900-02-01', '1970-02-02').sortValue).toBeGreaterThan(
+    age('1900-02-01', '1970-02-01').sortValue,
+  );
+  expect(age('1900-00-00', '1970-02-02').annotatedAge).toContain('~');
+  expect(formAdjustedDate('1900-03-12', '', 'before').display).toBe('<1900-03-12');
+});
+it('pools lifespans once per profile and counts distinct half siblings independently of row inclusion', () => {
+  const people = makeThreeGenPeople();
+  people.get(3)!.Father = 4;
+  for (const [id, years] of [
+    [1, 30],
+    [2, 60],
+    [3, 60],
+    [4, 70],
+  ] as const) {
+    const p = people.get(id)!;
+    p.BirthDate = '1900-01-01';
+    p.DeathDate = `${1900 + years}-01-01`;
+  }
+  people.get(5)!.DeathDate = '0000-00-00';
+  people.get(5)!.DeathDateDecade = 'unknown';
+  people.set(6, normalizeWikiTreePerson({ Id: 6, Name: 'I6', Father: 2 }));
+  const options = {
+    people,
+    rootNumericId: 1,
+    maxGenerations: 4,
+    mode: 'ancestors' as const,
+    gender: '' as const,
+    includeSiblings: false,
+    messages: getMessages('en'),
+  };
+  const report = computeGenerationalStats(options);
+  expect(report.overallAvgLifespan).toBe(55);
+  expect(report.rows[0]?.avgSiblings).toBe(1);
+  expect(report.rows[0]?.uniqueCount).toBe(1);
+  expect(computeGenerationalStats({ ...options, includeSiblings: true }).rows[0]?.uniqueCount).toBe(
+    2,
+  );
+  expect(
+    computeGenerationalStats({ ...options, incompleteRelatives: true }).rows[1]?.avgChildren,
+  ).toBeNull();
+});

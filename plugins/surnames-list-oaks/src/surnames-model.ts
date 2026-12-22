@@ -36,11 +36,11 @@ export interface SurnamesModel {
 }
 
 /**
- * Extracts the birth (or current) surname for display, falling back to ShortName/Name.
+ * Extracts the birth (or current) surname for display, never using a display name or identifier.
  */
 function extractSurname(p: NormalizedWikiTreePerson | null): string {
   if (!p) return '';
-  return (p.LastNameAtBirth || p.LastNameCurrent || '').trim() || p.ShortName || p.Name;
+  return p.LastNameAtBirth.trim() || p.LastNameCurrent.trim();
 }
 
 /**
@@ -68,6 +68,7 @@ export function buildSurnamesModel(
         generation,
       };
     }
+    known.add(p.Id);
     const surname = extractSurname(p);
     const normalizedKey = surname.toLocaleLowerCase();
     const existing = seen.get(normalizedKey);
@@ -81,7 +82,7 @@ export function buildSurnamesModel(
     }
     return {
       person: p,
-      surname,
+      surname: surname || '[?]',
       normalizedKey,
       oaksId: p.Name || String(p.Id),
       displayName: p.ShortName || p.LongNamePrivate || p.Name,
@@ -90,7 +91,7 @@ export function buildSurnamesModel(
     };
   };
 
-  let knownCount = root ? 1 : 0;
+  const known = new Set<number>();
   const rootSlot = registerSlot(root, 0);
 
   const getParent = (p: NormalizedWikiTreePerson | null, field: 'Father' | 'Mother') => {
@@ -110,7 +111,6 @@ export function buildSurnamesModel(
     const patSlots: SurnameSlot[] = [];
     const nextPat: Array<NormalizedWikiTreePerson | null> = [];
     for (const p of paternal) {
-      if (p) knownCount++;
       patSlots.push(registerSlot(p, gen));
       nextPat.push(getParent(p, 'Father'), getParent(p, 'Mother'));
     }
@@ -118,7 +118,6 @@ export function buildSurnamesModel(
     const matSlots: SurnameSlot[] = [];
     const nextMat: Array<NormalizedWikiTreePerson | null> = [];
     for (const p of maternal) {
-      if (p) knownCount++;
       matSlots.push(registerSlot(p, gen));
       nextMat.push(getParent(p, 'Father'), getParent(p, 'Mother'));
     }
@@ -137,6 +136,6 @@ export function buildSurnamesModel(
     rootSlot,
     rows,
     uniqueSurnames,
-    knownCount,
+    knownCount: known.size,
   };
 }

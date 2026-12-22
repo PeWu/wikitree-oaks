@@ -33,20 +33,19 @@ export function buildSettingsSchema(locale: string): SettingsSchema {
             options: [
               {
                 value: 'probability',
-                label: isPl ? 'Drzewo prawdopodobieństwa' : 'Probability Tree',
+                label: isPl ? 'Drzewo prawdopodobieństwa' : 'Probability tree',
               },
-              { value: 'random', label: isPl ? 'Symulacja losowa' : 'Random Simulation' },
+              { value: 'random', label: isPl ? 'Symulacja losowa' : 'Random simulation' },
             ],
           },
           {
             key: 'generations',
-            type: 'select',
+            type: 'number',
             label: isPl ? 'Pokolenia' : 'Generations',
-            default: String(DEFAULT_GEN),
-            options: Array.from({ length: MAX_GEN - MIN_GEN + 1 }, (_, i) => {
-              const v = String(MIN_GEN + i);
-              return { value: v, label: v };
-            }),
+            default: DEFAULT_GEN,
+            min: MIN_GEN,
+            max: MAX_GEN,
+            step: 1,
           },
           {
             key: 'showUnknowns',
