@@ -1,0 +1,52 @@
+{
+  "id": "generational-stats-oaks",
+  "title": "Generational Statistics",
+  "description": "Generational demographics table ported from wikitree/wikitree-dynamic-tree: analyzes ancestors or descendants by generation with profile completeness, pedigree collapse, birth-year ranges, marriage ages, generation lengths, lifespans, children and siblings averages, sortable drill-down lists, and SVG/PNG/print exports.",
+  "author": "Przemek Wiech (ported from wikitree/wikitree-dynamic-tree)",
+  "homepageUrl": "https://github.com/PeWu/wikitree-oaks/tree/main/plugins/generational-stats-oaks",
+  "protocolVersion": "1",
+  "networkAccess": [],
+  "supportedFormats": [
+    "wikitree"
+  ],
+  "capabilities": {
+    "queries": [
+      "getAncestors",
+      "getDescendants",
+      "getPeople"
+    ],
+    "requiresCompleteDataset": false
+  },
+  "locales": {
+    "pl": {
+      "title": "Statystyki pokoleniowe",
+      "description": "Tabela demografii pokoleniowej przeniesiona z wikitree/wikitree-dynamic-tree: analizuje przodków lub potomków według pokoleń (kompletność profili, załamanie rodowodu, zakresy lat urodzenia, wiek ślubu, długość pokolenia, długość życia, średnia liczba dzieci i rodzeństwa), z sortowalnym podglądem osób oraz eksportem do SVG, PNG i druku.",
+      "readme": "Raport demograficzny i długości życia według pokoleń przeniesiony z [wikitree/wikitree-dynamic-tree](https://github.com/wikitree/wikitree-dynamic-tree) (`views/stats`, MIT).\n\n### Najważniejsze funkcje\n\n- **Tryby przodków i potomków:** Oblicza statystyki do 10 pokoleń, z opcjonalnym filtrowaniem według płci oraz uwzględnianiem rodzeństwa przodków.\n- **Bogaty zestaw kolumn demograficznych:** Kompletność profili i załamanie rodowodu (`P (U) / E`), najwcześniejszy/najpóźniejszy/średni rok urodzenia, średni wiek ślubu, długość pokolenia, średnia długość życia oraz średnia liczba dzieci i rodzeństwa.\n- **Podsumowanie kluczowych wskaźników:** Najdłużej żyjący krewni (ogółem, mężczyzna, kobieta), średnia długość pokolenia i średnia długość życia.\n- **Interaktywny podgląd pokolenia:** Kliknij dowolny wiersz pokolenia, aby wyświetlić i posortować osoby z danego pokolenia; kliknij osobę, aby ją zaznaczyć lub ustawić jako osobę główną.\n- **Dane:** Aplikacja dostarcza profile WikiTree lub konwertuje obsługiwane formaty. Źródła zdalne mogą wymagać dostępu do sieci.\n- **Eksport:** Samodzielne raporty **SVG**, **PNG** oraz widoki gotowe do druku.\n\nLiczby krewnych pochodzą z dodatkowego zapytania, nawet po ukryciu rodzeństwa. Niepełne średnie zastępuje kreska. Ogólna średnia długości życia uwzględnia niezaokrąglony czas życia każdej osoby tylko raz. Wiek liczymy według urodzin (1 marca zamiast 29 lutego w latach nieprzestępnych). Przybliżenia oznacza ~, granice < lub >.\n\nKliknięcie lub spacja zaznacza osobę. Dwukrotne kliknięcie lub Enter ustawia osobę główną. Ostrzeżenia o niepełnych danych trafiają również do eksportu."
+    }
+  },
+  "version": "0.1.1",
+  "license": "MIT",
+  "repositoryUrl": "https://github.com/PeWu/wikitree-oaks",
+  "readme": "Generational demographics and longevity report ported from **[wikitree/wikitree-dynamic-tree](https://github.com/wikitree/wikitree-dynamic-tree)** (`views/stats`, MIT) to run offline inside any OAKS v1 host.\n\n### Highlights\n\n- **Ancestors & Descendants modes:** Compute metrics up to 10 generations, with optional **Include Siblings** and **Gender** filtering.\n- **Rich demographic columns:** Profile completeness and pedigree collapse (`P (U) / E`), earliest/latest/average birth year, average marriage age, generation length, average lifespan, average children, and average siblings.\n- **Overall highlights:** Longest-lived relative (overall, male, female), overall average generation length, and overall average lifespan.\n- **Interactive drill-down:** Click any generation row to inspect and sort the exact people in that generation; click any person to select or re-root.\n- **Data:** The host supplies WikiTree profiles directly or converts other supported formats. Remote sources may need network access.\n- **Exports:** Standalone **SVG**, **PNG**, and printable HTML reports.\n\nRelative counts use an extra one-hop query even when siblings are hidden. A dash replaces incomplete averages. Overall lifespan pools unrounded durations once per distinct profile. Ages count birthdays (March 1 for February 29 in non-leap years). Estimated dates use ~, bounds use < or >.\n\nClick or press Space to select a person. Double-click or press Enter to set the root. Partial-data notices are included in exports.",
+  "changelog": [
+    {
+      "version": "0.1.1",
+      "date": "2026-12-22",
+      "changes": [
+        "Upgrade to @oaksjs/plugin 0.1.9 and @oaksjs/devtools 0.3.4.",
+        "Include GEDCOM siblings in ancestor statistics, preserve query scope and date qualifiers, compute completed birthdays and pooled lifespan averages, add keyboard support, locale updates, Polish readme, and light-mode contrast."
+      ]
+    },
+    {
+      "version": "0.1.0",
+      "date": "2026-12-18",
+      "changes": [
+        "Initial standalone OAKS v1 release ported from WikiTree's Generational Statistics view",
+        "Supports Ancestors and Descendants modes (2–10 generations), gender and sibling filters, demographic highlight cards, sortable generation drill-down panel, light/dark themes, EN/PL localization, and SVG/PNG/printable HTML exports"
+      ]
+    }
+  ],
+  "releaseDate": "2026-12-22",
+  "bundleUrl": "https://pewu.github.io/wikitree-oaks/generational-stats-oaks/v0.1.1/plugin.js",
+  "sha256": "cd0d9406ed4469f7c1c188b8de74288a7a2ae296bd853a16a9c8f2a23d985105"
+}
