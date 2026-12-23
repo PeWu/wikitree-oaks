@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.1.2] - 2026-12-23
+
+- Remove the default browser focus outline on mouse clicks while keeping keyboard focus outlines visible.
+- Upgrade to @oaksjs/plugin 0.1.10.
+
 ## [0.1.1] - 2026-12-22
 
 - Upgrade to @oaksjs/plugin 0.1.9 and @oaksjs/devtools 0.3.4.

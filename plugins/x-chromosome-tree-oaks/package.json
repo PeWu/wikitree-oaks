@@ -1,6 +1,6 @@
 {
   "name": "x-chromosome-tree-oaks",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "private": true,
   "type": "module",
   "license": "MIT",
@@ -17,7 +17,7 @@
     "validate": "oaks validate --manifest dist/manifest.json"
   },
   "dependencies": {
-    "@oaksjs/plugin": "^0.1.9",
+    "@oaksjs/plugin": "^0.1.10",
     "wikitree-bridge": "workspace:*"
   }
 }

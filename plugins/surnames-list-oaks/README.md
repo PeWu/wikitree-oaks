@@ -8,7 +8,7 @@ Ancestor surnames list plugin for [OAKS v1](https://github.com/PeWu/oaks), porte
 
 Load this plugin in any OAKS v1 shell using its versioned manifest URL:
 
-- **v0.1.1 manifest:** https://pewu.github.io/wikitree-oaks/surnames-list-oaks/v0.1.1/manifest.json
+- **v0.1.2 manifest:** https://pewu.github.io/wikitree-oaks/surnames-list-oaks/v0.1.2/manifest.json
 
 ## Features
 
