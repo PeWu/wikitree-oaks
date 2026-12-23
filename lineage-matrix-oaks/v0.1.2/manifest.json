@@ -1,0 +1,60 @@
+{
+  "id": "lineage-matrix-oaks",
+  "title": "Lineage Matrix",
+  "description": "Orthogonal descendant matrix ported from wikitree/wikitree-dynamic-tree: displays generations interleaved with union columns (parent diamonds, spouse circles, child stars), hover lineage-path highlighting, click to select and double-click to refocus, zoom/pan, and SVG/PNG/print exports.",
+  "author": "Przemek Wiech (ported from wikitree/wikitree-dynamic-tree)",
+  "homepageUrl": "https://github.com/PeWu/wikitree-oaks/tree/main/plugins/lineage-matrix-oaks",
+  "protocolVersion": "1",
+  "networkAccess": [],
+  "supportedFormats": [
+    "wikitree"
+  ],
+  "capabilities": {
+    "queries": [
+      "getDescendants",
+      "getPeople"
+    ],
+    "requiresCompleteDataset": false
+  },
+  "locales": {
+    "pl": {
+      "title": "Macierz potomków",
+      "description": "Ortogonalna macierz potomków przeniesiona z wikitree/wikitree-dynamic-tree: wyświetla pokolenia przeplatane kolumnami związków (romby rodziców, koła małżonków, gwiazdki dzieci), podświetlanie ścieżki pokrewieństwa po najechaniu, zaznaczanie i zmianę osoby głównej, powiększanie/przesuwanie oraz eksport do SVG, PNG i druku.",
+      "readme": "Ortogonalna wizualizacja **Macierz potomków** przeniesiona z [wikitree/wikitree-dynamic-tree](https://github.com/wikitree/wikitree-dynamic-tree) (MIT).\n\n### Najważniejsze funkcje\n\n- **Siatka pokoleń i związków:** Każde pokolenie zajmuje osobną kolumnę połączoną przez kolumny związków z symbolami rodzica (**◆**), małżonka (**●**) i dziecka (**★**).\n- **Interaktywne podświetlanie linii pokrewieństwa:** Najedź na dowolną osobę, aby podświetlić jej pełną ścieżkę przodków aż do osoby głównej oraz wszystkich potomków poniżej.\n- **Kliknij, aby zaznaczyć lub zmienić osobę główną:** Kliknij osobę, aby ją zaznaczyć, kliknij romb rodzica (**◆**) lub kliknij dwukrotnie osobę, aby ustawić ją jako osobę główną, albo przejdź jednym kliknięciem do rodzica z poziomu liścia drzewa.\n- **Dane:** Aplikacja dostarcza profile WikiTree lub konwertuje obsługiwane formaty. Źródła zdalne mogą wymagać dostępu do sieci.\n- **Eksport:** Czyste pliki **SVG**, **PNG** oraz widoki gotowe do druku.\n\nDzieci bez podanego drugiego rodzica są w osobnej kolumnie. Dopasowanie przywraca automatyczne skalowanie po ręcznym przesunięciu lub zmianie powiększenia.\n\nKliknięcie lub spacja zaznacza osobę. Dwukrotne kliknięcie lub Enter ustawia osobę główną. Ostrzeżenia o niepełnych danych trafiają również do eksportu.\n\nMiędzy przyciskami macierzy przechodź strzałkami."
+    }
+  },
+  "version": "0.1.2",
+  "license": "MIT",
+  "repositoryUrl": "https://github.com/PeWu/wikitree-oaks",
+  "readme": "Orthogonal **Lineage Matrix** visualization ported from **[wikitree/wikitree-dynamic-tree](https://github.com/wikitree/wikitree-dynamic-tree)** (MIT) to run offline inside any OAKS v1 host.\n\n### Highlights\n\n- **Generations × Unions grid:** Each generation occupies a column, connected across union columns by elbow connectors, parent diamonds (**◆**), spouse circles (**●**), and child stars (**★**).\n- **Interactive lineage highlighting:** Hover any person to illuminate their complete ancestor trail up to the root and all direct descendants below.\n- **Click to select or re-root:** Click any person to select them, click a parent diamond (**◆**) or double-click a person to make them the starting ancestor, or jump upward to a parent when viewing a leaf profile.\n- **Data:** The host supplies WikiTree profiles directly or converts other supported formats. Remote sources may need network access.\n- **Exports:** Publication-ready **SVG**, **PNG**, and printable HTML layouts.\n\nChildren with no recorded second parent appear in a separate column. Fit resumes automatic resizing after manual zoom or pan.\n\nClick or press Space to select a person. Double-click or press Enter to set the root. Partial-data notices are included in exports.\n\nUse arrow keys to move between matrix controls.",
+  "changelog": [
+    {
+      "version": "0.1.2",
+      "date": "2026-12-23",
+      "changes": [
+        "Switch the selected person cell highlight to the shared neutral OAKS selection theme tokens.",
+        "Remove the default browser focus outline on mouse clicks while keeping keyboard focus outlines visible.",
+        "Upgrade to @oaksjs/plugin 0.1.10."
+      ]
+    },
+    {
+      "version": "0.1.1",
+      "date": "2026-12-22",
+      "changes": [
+        "Upgrade to @oaksjs/plugin 0.1.9 and @oaksjs/devtools 0.3.4.",
+        "Fix unknown co-parent attribution, preserve query scope and cancellation, guard exports against stale root IDs, restore resize fitting with manual-zoom preservation, add keyboard controls, locale updates, and Polish readme."
+      ]
+    },
+    {
+      "version": "0.1.0",
+      "date": "2026-12-17",
+      "changes": [
+        "Initial standalone OAKS v1 release ported from WikiTree's Lineage Matrix view",
+        "Supports 2–10 descendant generations, interleaved union columns (parent diamonds, spouse circles, child stars), hover lineage-path highlighting, parent quick-jump bar for leaf roots, drag-pan/zoom controls, light/dark themes, EN/PL localization, and SVG/PNG/printable HTML exports"
+      ]
+    }
+  ],
+  "releaseDate": "2026-12-23",
+  "bundleUrl": "https://pewu.github.io/wikitree-oaks/lineage-matrix-oaks/v0.1.2/plugin.js",
+  "sha256": "0e2aab7b57776753a3e96b2753564134f7fecd4d8148b5ec438e0f490c7bc6d0"
+}
