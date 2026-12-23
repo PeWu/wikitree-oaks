@@ -15,11 +15,11 @@ importers:
         specifier: ^0.3.4
         version: 0.3.4
       '@oaksjs/plugin':
-        specifier: ^0.1.9
-        version: 0.1.9
+        specifier: ^0.1.10
+        version: 0.1.10
       '@oaksjs/shell':
-        specifier: ^0.2.7
-        version: 0.2.7
+        specifier: ^0.2.8
+        version: 0.2.8
       happy-dom:
         specifier: ^20.14.6
         version: 20.14.6
@@ -42,8 +42,8 @@ importers:
   plugins/generational-stats-oaks:
     dependencies:
       '@oaksjs/plugin':
-        specifier: ^0.1.9
-        version: 0.1.9
+        specifier: ^0.1.10
+        version: 0.1.10
       wikitree-bridge:
         specifier: workspace:*
         version: link:../../packages/wikitree-bridge
@@ -51,8 +51,8 @@ importers:
   plugins/lineage-matrix-oaks:
     dependencies:
       '@oaksjs/plugin':
-        specifier: ^0.1.9
-        version: 0.1.9
+        specifier: ^0.1.10
+        version: 0.1.10
       wikitree-bridge:
         specifier: workspace:*
         version: link:../../packages/wikitree-bridge
@@ -60,8 +60,8 @@ importers:
   plugins/surnames-list-oaks:
     dependencies:
       '@oaksjs/plugin':
-        specifier: ^0.1.9
-        version: 0.1.9
+        specifier: ^0.1.10
+        version: 0.1.10
       wikitree-bridge:
         specifier: workspace:*
         version: link:../../packages/wikitree-bridge
@@ -69,8 +69,8 @@ importers:
   plugins/x-chromosome-tree-oaks:
     dependencies:
       '@oaksjs/plugin':
-        specifier: ^0.1.9
-        version: 0.1.9
+        specifier: ^0.1.10
+        version: 0.1.10
       wikitree-bridge:
         specifier: workspace:*
         version: link:../../packages/wikitree-bridge
@@ -400,11 +400,14 @@ packages:
     engines: {node: '>=20'}
     hasBin: true
 
+  '@oaksjs/plugin@0.1.10':
+    resolution: {integrity: sha512-B7wgT/TCLGwUjEfmnMBLxNhkky7czNdI4p9y0zyzBHsOAu2AdEODw8DtPNpT5g+Inn4hgvFhcNgZNp61vWqs7g==}
+
   '@oaksjs/plugin@0.1.9':
     resolution: {integrity: sha512-7VZnMqQPvsC/Q/4K9+HWpVMDYojpURXj0Rv/mtMfg8NN6m7Kpv7WQwHqAQTTTwmB47zyWLgw/ZlNH5tD5s4Ovg==}
 
-  '@oaksjs/shell@0.2.7':
-    resolution: {integrity: sha512-cagzq1kEA+vGg2SsDFaS0yvPCfVoLU6rpWSySHJ9+vh61o1aZbRO8DJxwioZKTBHyN147NymVQxrJtXSrxUThg==}
+  '@oaksjs/shell@0.2.8':
+    resolution: {integrity: sha512-5J69/Zx1t5MnkEQFSdiui+JYTmgL/uJy1TY+xdmbPyWNICwa+E8C9qJJxIPAyt4ixKEHttNl0ziWBPkV6cR4Xg==}
 
   '@rollup/rollup-android-arm-eabi@4.71.1':
     resolution: {integrity: sha512-fjrqCsxCK3mDnavo+hryrEbNpQFq2OzxPdYRPbJMnZ6462VKyv2Y+z8fWh/CZq+ET/vFmluDCRn8qkxt3ZpPUQ==}
@@ -1021,22 +1024,24 @@ snapshots:
 
   '@oaksjs/datasource@0.2.7':
     dependencies:
-      '@oaksjs/plugin': 0.1.9
-      '@oaksjs/shell': 0.2.7
+      '@oaksjs/plugin': 0.1.10
+      '@oaksjs/shell': 0.2.8
       fflate: 0.8.4
 
   '@oaksjs/devtools@0.3.4':
     dependencies:
       '@oaksjs/datasource': 0.2.7
-      '@oaksjs/plugin': 0.1.9
-      '@oaksjs/shell': 0.2.7
+      '@oaksjs/plugin': 0.1.10
+      '@oaksjs/shell': 0.2.8
       esbuild: 0.25.12
+
+  '@oaksjs/plugin@0.1.10': {}
 
   '@oaksjs/plugin@0.1.9': {}
 
-  '@oaksjs/shell@0.2.7':
+  '@oaksjs/shell@0.2.8':
     dependencies:
-      '@oaksjs/plugin': 0.1.9
+      '@oaksjs/plugin': 0.1.10
 
   '@rollup/rollup-android-arm-eabi@4.71.1':
     optional: true

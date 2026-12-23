@@ -20,8 +20,8 @@
   "devDependencies": {
     "@oaksjs/datasource": "^0.2.7",
     "@oaksjs/devtools": "^0.3.4",
-    "@oaksjs/plugin": "^0.1.9",
-    "@oaksjs/shell": "^0.2.7",
+    "@oaksjs/plugin": "^0.1.10",
+    "@oaksjs/shell": "^0.2.8",
     "happy-dom": "^20.14.6",
     "prettier": "^3.5.3",
     "typescript": "^5.8.3",

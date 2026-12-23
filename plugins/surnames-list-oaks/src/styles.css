@@ -14,8 +14,8 @@
   --sn-mat-text: #be123c;
   --sn-highlight-bg: #fef08a;
   --sn-highlight-ring: #ca8a04;
-  --sn-selected-bg: #dbeafe;
-  --sn-selected-ring: var(--oaks-accent);
+  --sn-selected-bg: var(--oaks-selection-soft, rgba(15, 23, 42, 0.14));
+  --sn-selected-ring: var(--oaks-selection, #0f172a);
 }
 
 [data-theme='dark'] {
@@ -32,8 +32,8 @@
   --sn-mat-text: #fda4af;
   --sn-highlight-bg: rgba(250, 204, 21, 0.28);
   --sn-highlight-ring: #eab308;
-  --sn-selected-bg: rgba(37, 99, 235, 0.32);
-  --sn-selected-ring: var(--oaks-accent);
+  --sn-selected-bg: var(--oaks-selection-soft, rgba(248, 250, 252, 0.22));
+  --sn-selected-ring: var(--oaks-selection, #f8fafc);
 }
 
 [hidden] {
@@ -291,6 +291,9 @@ body {
 
 #app {
   height: 100%;
+}
+#app :focus:not(:focus-visible) {
+  outline: none;
 }
 #app :focus-visible {
   outline: 2px solid var(--oaks-accent);

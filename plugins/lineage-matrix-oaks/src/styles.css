@@ -12,8 +12,8 @@
   --lm-line: #0f172a;
   --lm-highlight: #fff3b0;
   --lm-focus-bg: #eff6ff;
-  --lm-selected-bg: #dbeafe;
-  --lm-selected-ring: var(--oaks-accent);
+  --lm-selected-bg: var(--oaks-selection-soft, rgba(15, 23, 42, 0.14));
+  --lm-selected-ring: var(--oaks-selection, #0f172a);
   --lm-male: #2563eb;
   --lm-female: #db2777;
   --lm-unknown: #64748b;
@@ -39,8 +39,8 @@
   --lm-line: #e2e8f0;
   --lm-highlight: rgba(250, 204, 21, 0.24);
   --lm-focus-bg: #1e3a5f;
-  --lm-selected-bg: #1d4ed8;
-  --lm-selected-ring: var(--oaks-accent);
+  --lm-selected-bg: var(--oaks-selection-soft, rgba(248, 250, 252, 0.22));
+  --lm-selected-ring: var(--oaks-selection, #f8fafc);
   --lm-male: #60a5fa;
   --lm-female: #f472b6;
   --lm-unknown: #94a3b8;
@@ -488,6 +488,9 @@ body {
 
 #app {
   height: 100%;
+}
+#app :focus:not(:focus-visible) {
+  outline: none;
 }
 #app :focus-visible {
   outline: 2px solid var(--oaks-accent);

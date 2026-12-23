@@ -8,7 +8,8 @@
   --xt-muted: #64748b;
   --xt-border: #cbd5e1;
   --xt-accent: #0369a1;
-  --xt-sel-border: var(--oaks-accent);
+  --xt-sel-border: var(--oaks-selection, #0f172a);
+  --xt-sel-shadow: var(--oaks-selection-shadow, drop-shadow(0 0 4px rgba(15, 23, 42, 0.48)));
   --xt-mat: #db2777;
   --xt-pat: #2563eb;
   --xt-recomb: #ef4444;
@@ -24,7 +25,8 @@
   --xt-muted: #94a3b8;
   --xt-border: #334155;
   --xt-accent: #38bdf8;
-  --xt-sel-border: var(--oaks-accent);
+  --xt-sel-border: var(--oaks-selection, #f8fafc);
+  --xt-sel-shadow: var(--oaks-selection-shadow, drop-shadow(0 0 5px rgba(248, 250, 252, 0.55)));
   --xt-mat: #f472b6;
   --xt-pat: #60a5fa;
   --xt-recomb: #f87171;
@@ -177,6 +179,7 @@ body {
 .xt-node.is-selected > rect:first-child {
   stroke: var(--xt-sel-border);
   stroke-width: 2.2;
+  filter: var(--xt-sel-shadow);
 }
 
 .xt-svg.is-tracing .xt-seg {
@@ -309,6 +312,9 @@ body {
 
 #app {
   height: 100%;
+}
+#app :focus:not(:focus-visible) {
+  outline: none;
 }
 #app :focus-visible {
   outline: 2px solid var(--oaks-accent);
