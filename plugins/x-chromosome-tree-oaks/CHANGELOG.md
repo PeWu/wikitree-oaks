@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.1.3] - 2026-12-23
+
+- Remove the duplicate "Show chart for this person" button above the chart, keeping the one in the bottom-left detail card.
+
 ## [0.1.2] - 2026-12-23
 
 - Switch the selected person node border to the shared neutral OAKS selection theme tokens with a soft halo.

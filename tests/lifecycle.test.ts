@@ -73,13 +73,17 @@ for (const [manifest, factory, selector, id] of views) {
         expect.objectContaining({ scale: 1.25 }),
       );
       await host.setSelectedPerson('off-graph');
-      const promotion = document.querySelector<HTMLButtonElement>('.wt-promote')!;
-      expect(promotion.hidden).toBe(false);
-      promotion.click();
-      await host.flush();
-      expect(host.rootRequests).toEqual(['off-graph']);
-      await host.setSelectedPerson('I1');
-      expect(promotion.hidden).toBe(true);
+      if (manifest === xtree) {
+        expect(document.querySelector('.wt-promote')).toBeNull();
+      } else {
+        const promotion = document.querySelector<HTMLButtonElement>('.wt-promote')!;
+        expect(promotion.hidden).toBe(false);
+        promotion.click();
+        await host.flush();
+        expect(host.rootRequests).toEqual(['off-graph']);
+        await host.setSelectedPerson('I1');
+        expect(promotion.hidden).toBe(true);
+      }
       await host.setTheme('dark');
       await host.setLocale('pl-PL');
       expect(document.querySelector('section')?.getAttribute('aria-label')).toBe(
@@ -107,11 +111,20 @@ for (const [manifest, factory, selector, id] of views) {
       target.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }));
       await host.flush();
       expect(host.selectedPeople).toEqual([id]);
+      if (manifest === xtree) {
+        const detailPromote = document.querySelector<HTMLButtonElement>(
+          '.xt-detail .xt-detail-btn.is-primary',
+        );
+        expect(detailPromote).toBeTruthy();
+        detailPromote!.click();
+        await host.flush();
+        expect(host.rootRequests).toEqual([id]);
+      }
       target.dispatchEvent(
         new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }),
       );
       await host.flush();
-      expect(host.rootRequests).toEqual(['off-graph', id]);
+      expect(host.rootRequests).toEqual(manifest === xtree ? [id, id] : ['off-graph', id]);
       await host.setLocale('en');
       expect(document.querySelector('section')?.lang).toBe('en');
       await host.setSettings({});

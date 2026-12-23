@@ -60,17 +60,22 @@ export function checkRasterSize(svg: Element, scale: number) {
 /** Persistent chrome survives data redraws and linked selection changes. */
 export class ViewChrome {
   private readonly notice = document.createElement('div');
-  private readonly promote = document.createElement('button');
+  private promote?: HTMLButtonElement;
   private section!: HTMLElement;
-  mount(onPromote: () => void) {
+  mount(onPromote?: () => void) {
     this.section = document.querySelector<HTMLElement>('#app > section')!;
     this.notice.setAttribute('role', 'status');
     this.notice.style.cssText =
       'font: 13px/1.4 system-ui; padding: 5px 12px; overflow-wrap: anywhere;';
-    this.promote.type = 'button';
-    this.promote.className = 'wt-promote';
-    this.promote.onclick = onPromote;
-    this.section.prepend(this.notice, this.promote);
+    if (onPromote) {
+      this.promote = document.createElement('button');
+      this.promote.type = 'button';
+      this.promote.className = 'wt-promote';
+      this.promote.onclick = onPromote;
+      this.section.prepend(this.notice, this.promote);
+    } else {
+      this.section.prepend(this.notice);
+    }
   }
   update(
     messages: { title: string; lang: string },
@@ -82,9 +87,11 @@ export class ViewChrome {
     this.section.setAttribute('aria-label', messages.title);
     this.notice.textContent = notice;
     this.notice.hidden = !notice;
-    this.promote.hidden = !selected || selected === root;
-    this.promote.textContent =
-      messages.lang === 'pl' ? 'Ustaw jako osobę główną' : 'Show chart for this person';
+    if (this.promote) {
+      this.promote.hidden = !selected || selected === root;
+      this.promote.textContent =
+        messages.lang === 'pl' ? 'Ustaw jako osobę główną' : 'Show chart for this person';
+    }
   }
   destroy() {
     this.section?.remove();

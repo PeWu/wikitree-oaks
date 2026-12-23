@@ -132,9 +132,7 @@ export class XTreeController {
     this.style = injectStyle(stylesCss, 'x-chromosome-tree-oaks-styles');
     applyOaksTheme(this.theme);
     this.buildShell();
-    this.chrome.mount(() => {
-      if (this.selectedOaksId) this.ctx.setRootPerson(this.selectedOaksId);
-    });
+    this.chrome.mount();
     this.refreshChrome();
     this.bindInteractions();
     this.resizeObserver = new ResizeObserver(([entry]) => {
