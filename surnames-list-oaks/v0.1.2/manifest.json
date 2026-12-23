@@ -1,0 +1,60 @@
+{
+  "id": "surnames-list-oaks",
+  "title": "Surnames List",
+  "description": "Paternal and maternal ancestor surnames matrix ported from wikitree/wikitree-dynamic-tree: displays surnames by generation, scales and highlights each unique surname on its first appearance, cross-highlights repeated surnames on hover, and exports SVG/PNG/print reports.",
+  "author": "Przemek Wiech (ported from wikitree/wikitree-dynamic-tree)",
+  "homepageUrl": "https://github.com/PeWu/wikitree-oaks/tree/main/plugins/surnames-list-oaks",
+  "protocolVersion": "1",
+  "networkAccess": [],
+  "supportedFormats": [
+    "wikitree"
+  ],
+  "capabilities": {
+    "queries": [
+      "getAncestors",
+      "getPeople"
+    ],
+    "requiresCompleteDataset": false
+  },
+  "locales": {
+    "pl": {
+      "title": "Lista nazwisk",
+      "description": "Zestawienie nazwisk przodków ze strony ojca i matki przeniesione z wikitree/wikitree-dynamic-tree: wyświetla nazwiska według pokoleń, wyróżnia każde unikalne nazwisko przy pierwszym wystąpieniu, podświetla powtórzenia po najechaniu oraz eksportuje do SVG, PNG i druku.",
+      "readme": "Wizualizacja **Lista nazwisk** przodków przeniesiona z [wikitree/wikitree-dynamic-tree](https://github.com/wikitree/wikitree-dynamic-tree) (`views/surnames`, MIT).\n\n### Najważniejsze funkcje\n\n- **Podział na linię ojca i matki:** Każdy wiersz pokolenia rozdziela przodków ze strony ojca i ze strony matki.\n- **Wyróżnienie unikalnych nazwisk:** Każde nazwisko jest pogrubione i powiększone przy pierwszym wystąpieniu, powtórzenia są wyświetlane subtelniej, a nieznanych przodków można oznaczać jako `[?]`.\n- **Podświetlanie między pokoleniami:** Najedź na dowolne nazwisko lub etykietę w podsumowaniu, aby podświetlić wszystkie jego wystąpienia; kliknij, aby zaznaczyć przodka, lub kliknij dwukrotnie, aby ustawić go jako osobę główną.\n- **Dane:** Aplikacja dostarcza profile WikiTree lub konwertuje obsługiwane formaty. Źródła zdalne mogą wymagać dostępu do sieci.\n- **Eksport:** Czyste raporty **SVG**, **PNG** oraz widoki gotowe do druku.\n\nLiczba profili oznacza różne osoby. Częstość nazwisk uwzględnia wszystkie pozycje, także powtórzonych przodków. Grupujemy tylko nazwiska rodowe lub obecne. Osoba bez nazwiska jest nadal widoczna jako [?].\n\nKliknięcie lub spacja zaznacza osobę. Dwukrotne kliknięcie lub Enter ustawia osobę główną. Ostrzeżenia o niepełnych danych trafiają również do eksportu."
+    }
+  },
+  "version": "0.1.2",
+  "license": "MIT",
+  "repositoryUrl": "https://github.com/PeWu/wikitree-oaks",
+  "readme": "Ancestor **Surnames List** visualization ported from **[wikitree/wikitree-dynamic-tree](https://github.com/wikitree/wikitree-dynamic-tree)** (`views/surnames`, MIT) to run offline inside any OAKS v1 host.\n\n### Highlights\n\n- **Paternal vs. Maternal split:** Each generation row cleanly divides father's-side and mother's-side ancestors.\n- **Unique surname emphasis:** Each surname is bolded and scaled by generation on its first appearance, with repeats shown subtly and optional `[?]` unknown placeholders.\n- **Interactive cross-highlighting:** Hover any surname or summary chip to illuminate every occurrence across all generations; click to select or double-click to re-root.\n- **Data:** The host supplies WikiTree profiles directly or converts other supported formats. Remote sources may need network access.\n- **Exports:** Clean standalone **SVG**, **PNG**, and printable HTML reports.\n\nProfile totals count distinct people. Surname frequencies count positions, including repeated ancestors. Only birth or current surnames are grouped. A known person without a surname still appears as [?].\n\nClick or press Space to select a person. Double-click or press Enter to set the root. Partial-data notices are included in exports.",
+  "changelog": [
+    {
+      "version": "0.1.2",
+      "date": "2026-12-23",
+      "changes": [
+        "Switch the selected person highlight to the shared neutral OAKS selection theme tokens.",
+        "Remove the default browser focus outline on mouse clicks while keeping keyboard focus outlines visible.",
+        "Upgrade to @oaksjs/plugin 0.1.10."
+      ]
+    },
+    {
+      "version": "0.1.1",
+      "date": "2026-12-22",
+      "changes": [
+        "Upgrade to @oaksjs/plugin 0.1.9 and @oaksjs/devtools 0.3.4.",
+        "Fix surname grouping and distinct counts, preserve query scope and cancellation, guard exports against stale root IDs, add keyboard controls, locale updates, and Polish readme."
+      ]
+    },
+    {
+      "version": "0.1.0",
+      "date": "2026-12-18",
+      "changes": [
+        "Initial standalone OAKS v1 release ported from WikiTree's Surnames List view",
+        "Supports 2–8 ancestor generations, paternal/maternal column split, first-occurrence bold emphasis, toggleable [?] unknown placeholders, cross-generation hover highlighting, unique surnames summary ribbon, light/dark themes, EN/PL localization, and SVG/PNG/printable HTML exports"
+      ]
+    }
+  ],
+  "releaseDate": "2026-12-23",
+  "bundleUrl": "https://pewu.github.io/wikitree-oaks/surnames-list-oaks/v0.1.2/plugin.js",
+  "sha256": "3a9e5e8f9421e077f09333bc7e52b4c14093514c62aa311cf49a642b3f60d46e"
+}
