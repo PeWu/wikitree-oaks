@@ -559,6 +559,41 @@ export function renderXTreeToSvg(
   return parts.join('');
 }
 
+export type XTreeArrowKey = 'ArrowUp' | 'ArrowDown' | 'ArrowLeft' | 'ArrowRight';
+
+/**
+ * Finds the nearest known node in the visual direction of an arrow key.
+ * Root is rendered at the bottom (largest `y`) and ancestors toward the top (smallest `y`).
+ */
+export function findNextXTreeNode(
+  nodes: readonly XTreeNode[],
+  currentAhnen: number,
+  key: XTreeArrowKey,
+): XTreeNode | null {
+  const known = nodes.filter((n) => n.person !== null);
+  const current = known.find((n) => n.ahnen === currentAhnen);
+  if (!current) return null;
+
+  if (key === 'ArrowLeft' || key === 'ArrowRight') {
+    const candidates = known.filter(
+      (n) => n.y === current.y && (key === 'ArrowLeft' ? n.x < current.x : n.x > current.x),
+    );
+    if (candidates.length === 0) return null;
+    candidates.sort((a, b) => (key === 'ArrowLeft' ? b.x - a.x : a.x - b.x));
+    return candidates[0]!;
+  }
+
+  const candidates = known.filter((n) => (key === 'ArrowUp' ? n.y < current.y : n.y > current.y));
+  if (candidates.length === 0) return null;
+  candidates.sort((a, b) => {
+    const dy = key === 'ArrowUp' ? b.y - a.y : a.y - b.y;
+    if (dy !== 0) return dy;
+    const dx = Math.abs(a.x - current.x) - Math.abs(b.x - current.x);
+    return dx !== 0 ? dx : a.x - b.x;
+  });
+  return candidates[0]!;
+}
+
 function truncate(s: string, max: number): string {
   return s.length > max ? `${s.slice(0, max - 1)}…` : s;
 }

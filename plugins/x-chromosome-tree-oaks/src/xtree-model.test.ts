@@ -1,7 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { normalizeWikiTreePerson, type NormalizedWikiTreePerson } from 'wikitree-bridge';
 import { getMessages } from './i18n.js';
-import { buildValidXAhnenNumbers, buildXTreeLayout, renderXTreeToSvg } from './xtree-model.js';
+import {
+  buildValidXAhnenNumbers,
+  buildXTreeLayout,
+  findNextXTreeNode,
+  renderXTreeToSvg,
+} from './xtree-model.js';
 
 describe('WikiTree X-Chromosome Tree', () => {
   it('follows biological Fibonacci X-chromosome Ahnentafel rules for males and females', () => {
@@ -166,4 +171,43 @@ it('limits segment traces to the ordered path between source and target', async 
   expect(segmentPath(14, 1)).toEqual([14, 7, 3, 1]);
   expect(segmentPath(14, 7)).toEqual([14, 7]);
   expect(segmentPath(14, 2)).toEqual([]);
+});
+
+it('navigates visually with arrow keys (root at bottom, ancestors above)', () => {
+  const people = new Map<number, NormalizedWikiTreePerson>([
+    [1, normalizeWikiTreePerson({ Id: 1, Name: 'I1', Gender: 'Female', Father: 2, Mother: 3 })],
+    [2, normalizeWikiTreePerson({ Id: 2, Name: 'I2', Gender: 'Male', Mother: 5 })],
+    [3, normalizeWikiTreePerson({ Id: 3, Name: 'I3', Gender: 'Female' })],
+    [5, normalizeWikiTreePerson({ Id: 5, Name: 'I5', Gender: 'Female', Father: 10, Mother: 11 })],
+    [10, normalizeWikiTreePerson({ Id: 10, Name: 'I10', Gender: 'Male' })],
+    [11, normalizeWikiTreePerson({ Id: 11, Name: 'I11', Gender: 'Female' })],
+  ]);
+  const layout = buildXTreeLayout({
+    people,
+    rootNumericId: 1,
+    maxGenerations: 4,
+    mode: 'probability',
+    showUnknowns: false,
+    seed: 1,
+    unknownLabel: 'Unknown',
+  });
+
+  // Root (#1) is at bottom
+  expect(findNextXTreeNode(layout.nodes, 1, 'ArrowDown')).toBeNull();
+  const upFromRoot = findNextXTreeNode(layout.nodes, 1, 'ArrowUp');
+  expect([2, 3]).toContain(upFromRoot?.ahnen);
+
+  // Parents row: #2 (left) and #3 (right)
+  expect(findNextXTreeNode(layout.nodes, 2, 'ArrowRight')?.ahnen).toBe(3);
+  expect(findNextXTreeNode(layout.nodes, 2, 'ArrowLeft')).toBeNull();
+  expect(findNextXTreeNode(layout.nodes, 3, 'ArrowLeft')?.ahnen).toBe(2);
+  expect(findNextXTreeNode(layout.nodes, 3, 'ArrowRight')).toBeNull();
+  expect(findNextXTreeNode(layout.nodes, 2, 'ArrowDown')?.ahnen).toBe(1);
+  expect(findNextXTreeNode(layout.nodes, 3, 'ArrowDown')?.ahnen).toBe(1);
+  expect(findNextXTreeNode(layout.nodes, 2, 'ArrowUp')?.ahnen).toBe(5);
+
+  // Top row: #10 (left) and #11 (right)
+  expect(findNextXTreeNode(layout.nodes, 10, 'ArrowUp')).toBeNull();
+  expect(findNextXTreeNode(layout.nodes, 10, 'ArrowRight')?.ahnen).toBe(11);
+  expect(findNextXTreeNode(layout.nodes, 11, 'ArrowDown')?.ahnen).toBe(5);
 });

@@ -35,7 +35,9 @@ import { buildSettingsSchema, parseSettings, type PluginSettings } from './setti
 import stylesCss from './styles.css';
 import {
   buildXTreeLayout,
+  findNextXTreeNode,
   renderXTreeToSvg,
+  type XTreeArrowKey,
   type XTreeLayout,
   type XTreeNode,
 } from './xtree-model.js';
@@ -571,12 +573,18 @@ export class XTreeController {
     const parsed = new DOMParser().parseFromString(svgText, 'image/svg+xml');
     const svgEl = document.importNode(parsed.documentElement, true) as unknown as SVGSVGElement;
 
+    const layoutNodes = this.layout.nodes;
     const nodes = [...svgEl.querySelectorAll<SVGGElement>('.xt-node.is-known')];
+    const nodeElByAhnen = new Map<number, SVGGElement>();
+    for (const el of nodes) {
+      const ahnen = Number(el.dataset.ahnen);
+      if (Number.isFinite(ahnen)) nodeElByAhnen.set(ahnen, el);
+    }
     const clear = () => {
       svgEl.classList.remove('is-tracing');
       svgEl.querySelectorAll('.xt-seg.is-traced').forEach((m) => m.classList.remove('is-traced'));
     };
-    nodes.forEach((nodeEl, index) => {
+    nodes.forEach((nodeEl) => {
       const trace = () => {
         clear();
         const matches = svgEl.querySelectorAll(`.xt-seg[data-path~="${nodeEl.dataset.ahnen}"]`);
@@ -598,11 +606,14 @@ export class XTreeController {
           nodeEl.dispatchEvent(new MouseEvent('click', { bubbles: true }));
         } else if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(event.key)) {
           event.preventDefault();
-          const step = event.key === 'ArrowUp' || event.key === 'ArrowLeft' ? -1 : 1;
-          const next = nodes[(index + step + nodes.length) % nodes.length]!;
-          nodeEl.tabIndex = -1;
-          next.tabIndex = 0;
-          next.focus();
+          const currentAhnen = Number(nodeEl.dataset.ahnen);
+          const target = findNextXTreeNode(layoutNodes, currentAhnen, event.key as XTreeArrowKey);
+          const next = target ? nodeElByAhnen.get(target.ahnen) : undefined;
+          if (next) {
+            nodeEl.tabIndex = -1;
+            next.tabIndex = 0;
+            next.focus();
+          }
         }
       });
     });
