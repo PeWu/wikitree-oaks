@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.1.4] - 2026-12-26
+
+- Fix arrow-key navigation to move in visual tree order (root at bottom, ancestors above, nearest node by column).
+
 ## [0.1.3] - 2026-12-23
 
 - Remove the duplicate "Show chart for this person" button above the chart, keeping the one in the bottom-left detail card.
