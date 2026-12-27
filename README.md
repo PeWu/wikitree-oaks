@@ -15,6 +15,8 @@ All plugins run natively on WikiTree data sources and automatically work on GEDC
 
 ## Development
 
+To port another view from `wikitree-dynamic-tree` with an AI coding agent, see [docs/porting-prompt.md](docs/porting-prompt.md).
+
 ```bash
 pnpm install
 pnpm format:check   # Verify Prettier formatting across workspace
