@@ -283,3 +283,23 @@ it('preserves qualified dates during sparse enrichment', async () => {
     mergeNormalizedPerson(p, normalizeWikiTreePerson({ Id: 1, Name: 'A' })).DataStatus.BirthDate,
   ).toBe('before');
 });
+
+it('resolves all 15 supported locales by primary subtag with English fallback', async () => {
+  const { resolveLocale, SUPPORTED_LOCALES, ViewScope } = await import('./index.js');
+  expect(SUPPORTED_LOCALES).toHaveLength(15);
+  for (const loc of SUPPORTED_LOCALES) {
+    expect(resolveLocale(loc)).toBe(loc);
+    expect(resolveLocale(`${loc.toUpperCase()}-XX`)).toBe(loc);
+    const scope = new ViewScope();
+    scope.sourcePartial = true;
+    scope.clipped = true;
+    scope.missingRelatives = true;
+    expect(scope.notice(loc).length).toBeGreaterThan(0);
+  }
+  expect(resolveLocale('  de_DE.UTF-8 ')).toBe('de');
+  expect(resolveLocale('pt@euro')).toBe('pt');
+  expect(resolveLocale(undefined)).toBe('en');
+  expect(resolveLocale('')).toBe('en');
+  expect(resolveLocale('ja-JP')).toBe('en');
+  expect(resolveLocale('polish')).toBe('en');
+});

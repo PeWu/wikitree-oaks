@@ -2,6 +2,7 @@
  * Settings schema definition, bounds, and parser for Generational Statistics.
  */
 import type { SettingsSchema, SettingsValues } from '@oaksjs/plugin';
+import { getMessages } from './i18n.js';
 import type { GenderFilter, StatsMode } from './stats-model.js';
 
 export const MIN_GEN = 2;
@@ -20,27 +21,27 @@ export interface PluginSettings {
  * and sibling inclusion.
  */
 export function buildSettingsSchema(locale: string): SettingsSchema {
-  const isPl = locale.toLowerCase().startsWith('pl');
+  const m = getMessages(locale);
   return {
     sections: [
       {
         id: 'stats',
-        title: isPl ? 'Statystyki pokoleniowe' : 'Generational Statistics',
+        title: m.title,
         fields: [
           {
             key: 'mode',
             type: 'select',
-            label: isPl ? 'Tryb' : 'Mode',
+            label: m.settingsMode,
             default: 'ancestors',
             options: [
-              { value: 'ancestors', label: isPl ? 'Przodkowie' : 'Ancestors' },
-              { value: 'descendants', label: isPl ? 'Potomkowie' : 'Descendants' },
+              { value: 'ancestors', label: m.ancestors },
+              { value: 'descendants', label: m.descendants },
             ],
           },
           {
             key: 'generations',
             type: 'number',
-            label: isPl ? 'Maks. pokoleń' : 'Max generations',
+            label: m.settingsMaxGenerations,
             default: DEFAULT_GEN,
             min: MIN_GEN,
             max: MAX_GEN,
@@ -49,18 +50,18 @@ export function buildSettingsSchema(locale: string): SettingsSchema {
           {
             key: 'gender',
             type: 'select',
-            label: isPl ? 'Płeć' : 'Gender filter',
+            label: m.settingsGender,
             default: '',
             options: [
-              { value: '', label: isPl ? 'Wszystkie' : 'All' },
-              { value: 'Male', label: isPl ? 'Tylko mężczyźni' : 'Males only' },
-              { value: 'Female', label: isPl ? 'Tylko kobiety' : 'Females only' },
+              { value: '', label: m.settingsGenderAll },
+              { value: 'Male', label: m.settingsGenderMale },
+              { value: 'Female', label: m.settingsGenderFemale },
             ],
           },
           {
             key: 'includeSiblings',
             type: 'boolean',
-            label: isPl ? 'Uwzględnij rodzeństwo' : 'Include siblings (ancestors)',
+            label: m.settingsIncludeSiblings,
             default: false,
           },
         ],

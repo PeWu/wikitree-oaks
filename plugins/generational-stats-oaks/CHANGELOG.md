@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.1.3] - 2026-12-27
+
+- Add localization for 13 additional languages (Bulgarian, Czech, German, Spanish, Finnish, French, Hungarian, Italian, Dutch, Portuguese, Russian, Swedish, and Ukrainian) alongside English and Polish, with primary subtag locale matching and English fallback.
+
 ## [0.1.2] - 2026-12-23
 
 - Remove the default browser focus outline on mouse clicks while keeping keyboard focus outlines visible.

@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.1.5] - 2026-12-27
+
+- Add localization for 13 additional languages (Bulgarian, Czech, German, Spanish, Finnish, French, Hungarian, Italian, Dutch, Portuguese, Russian, Swedish, and Ukrainian) alongside English and Polish, with primary subtag locale matching and English fallback.
+
 ## [0.1.4] - 2026-12-26
 
 - Fix arrow-key navigation to move in visual tree order (root at bottom, ancestors above, nearest node by column).

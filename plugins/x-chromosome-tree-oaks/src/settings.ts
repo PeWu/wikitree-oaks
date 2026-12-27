@@ -3,6 +3,7 @@
  */
 
 import type { SettingsSchema, SettingsValues } from '@oaksjs/plugin';
+import { getMessages } from './i18n.js';
 import type { XTreeMode } from './xtree-model.js';
 
 export const MIN_GEN = 2;
@@ -18,30 +19,27 @@ export interface PluginSettings {
 
 /** Builds the localized OAKS settings schema for X-Chromosome Tree. */
 export function buildSettingsSchema(locale: string): SettingsSchema {
-  const isPl = locale.toLowerCase().startsWith('pl');
+  const m = getMessages(locale);
   return {
     sections: [
       {
         id: 'xtree',
-        title: isPl ? 'Drzewo chromosomu X' : 'X-Chromosome Tree',
+        title: m.title,
         fields: [
           {
             key: 'mode',
             type: 'select',
-            label: isPl ? 'Tryb' : 'Mode',
+            label: m.settingsMode,
             default: 'probability',
             options: [
-              {
-                value: 'probability',
-                label: isPl ? 'Drzewo prawdopodobieństwa' : 'Probability tree',
-              },
-              { value: 'random', label: isPl ? 'Symulacja losowa' : 'Random simulation' },
+              { value: 'probability', label: m.settingsModeProbability },
+              { value: 'random', label: m.settingsModeRandom },
             ],
           },
           {
             key: 'generations',
             type: 'number',
-            label: isPl ? 'Pokolenia' : 'Generations',
+            label: m.settingsGenerations,
             default: DEFAULT_GEN,
             min: MIN_GEN,
             max: MAX_GEN,
@@ -50,7 +48,7 @@ export function buildSettingsSchema(locale: string): SettingsSchema {
           {
             key: 'showUnknowns',
             type: 'boolean',
-            label: isPl ? 'Pokaż nieznane miejsca' : 'Show unknown ancestor slots',
+            label: m.settingsShowUnknowns,
             default: false,
           },
         ],

@@ -72,13 +72,8 @@ export class XTreeController {
   private style?: HTMLStyleElement;
   private get notice() {
     const gender = this.rootNumericId ? this.people.get(this.rootNumericId)?.Gender : null;
-    const pl = this.messages.lang === 'pl';
     const scenario = gender === 'Female' ? 'XX' : gender === 'Male' ? 'XY' : '';
-    const note = scenario
-      ? pl
-        ? `Model ${scenario}. Nieopisane więzi uznano za biologiczne. To nie jest wynik badania DNA.`
-        : `${scenario} model. Unspecified links assumed biological. Not a DNA result.`
-      : '';
+    const note = scenario ? this.messages.modelNotice(scenario) : '';
     return [this.scope.notice(this.messages.lang), note].filter(Boolean).join(' ');
   }
   private refreshChrome() {
@@ -520,11 +515,7 @@ export class XTreeController {
     const gender = this.people.get(this.rootNumericId)?.Gender;
     if (gender !== 'Male' && gender !== 'Female') {
       this.layout = null;
-      this.showEmpty(
-        this.messages.lang === 'pl'
-          ? 'Brak danych do wyboru modelu dziedziczenia chromosomu X.'
-          : 'No supported X inheritance scenario for this profile.',
-      );
+      this.showEmpty(this.messages.emptyUnsupportedScenario);
       return;
     }
     this.layout = buildXTreeLayout({

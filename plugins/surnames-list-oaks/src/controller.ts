@@ -265,11 +265,7 @@ export class SurnamesController {
     const isSel = Boolean(this.selectedOaksId && slot.oaksId === this.selectedOaksId);
     btn.className = `sn-item ${genCls} ${slot.isNew ? 'is-new' : 'is-repeat'}${isSel ? ' is-selected' : ''}`;
     btn.textContent = slot.surname;
-    if (!slot.normalizedKey)
-      btn.setAttribute(
-        'aria-label',
-        this.messages.lang === 'pl' ? 'Nieznane nazwisko' : 'Unknown surname',
-      );
+    if (!slot.normalizedKey) btn.setAttribute('aria-label', this.messages.unknownSurname);
     btn.addEventListener('keydown', (event) => {
       if (event.key === 'Enter') {
         event.preventDefault();

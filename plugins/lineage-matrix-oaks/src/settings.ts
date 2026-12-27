@@ -2,6 +2,7 @@
  * Settings schema definition, bounds, and parser for the Lineage Matrix plugin.
  */
 import type { SettingsSchema, SettingsValues } from '@oaksjs/plugin';
+import { getMessages } from './i18n.js';
 
 export const MIN_GENERATIONS = 2;
 export const MAX_GENERATIONS = 10;
@@ -17,20 +18,18 @@ export interface PluginSettings {
  * Builds the localized OAKS settings schema for generations count, life years, and row density.
  */
 export function buildSettingsSchema(locale: string): SettingsSchema {
-  const isPl = locale.toLowerCase().startsWith('pl');
+  const m = getMessages(locale);
   return {
     sections: [
       {
         id: 'matrix',
-        title: isPl ? 'Macierz potomków' : 'Lineage Matrix',
+        title: m.title,
         fields: [
           {
             key: 'generations',
             type: 'number',
-            label: isPl ? 'Liczba pokoleń' : 'Generations',
-            description: isPl
-              ? 'Liczba pokoleń potomków w macierzy (2–10).'
-              : 'Number of descendant generations to include in the matrix (2–10).',
+            label: m.settingsGenerations,
+            description: m.settingsGenerationsDesc,
             default: DEFAULT_GENERATIONS,
             min: MIN_GENERATIONS,
             max: MAX_GENERATIONS,
@@ -39,19 +38,15 @@ export function buildSettingsSchema(locale: string): SettingsSchema {
           {
             key: 'showYears',
             type: 'boolean',
-            label: isPl ? 'Pokaż lata życia' : 'Show life years',
-            description: isPl
-              ? 'Wyświetla lata urodzenia i śmierci obok nazwiska.'
-              : 'Display compact birth–death years next to each person.',
+            label: m.settingsShowYears,
+            description: m.settingsShowYearsDesc,
             default: true,
           },
           {
             key: 'compact',
             type: 'boolean',
-            label: isPl ? 'Tryb kompaktowy' : 'Compact rows',
-            description: isPl
-              ? 'Mniejsza wysokość wierszy dla rozbudowanych drzew.'
-              : 'Use denser row height for large multi-generation trees.',
+            label: m.settingsCompact,
+            description: m.settingsCompactDesc,
             default: false,
           },
         ],

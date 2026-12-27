@@ -1,4 +1,105 @@
 import { isPartialSubgraph, escapeHtml } from '@oaksjs/plugin/helpers';
+import { resolveLocale, type SupportedLocale } from './locale.js';
+
+interface ScopeStrings {
+  sourcePartial: string;
+  clipped: string;
+  missingRelatives: string;
+  promote: string;
+}
+
+const SCOPE_STRINGS: Record<SupportedLocale, ScopeStrings> = {
+  bg: {
+    sourcePartial: 'Изходните данни може да са непълни.',
+    clipped: 'Достигнат е лимитът за профили. Резултатите са частични.',
+    missingRelatives: 'Някои роднини не можаха да бъдат заредени.',
+    promote: 'Покажи диаграмата за това лице',
+  },
+  cs: {
+    sourcePartial: 'Zdrojová data mohou být neúplná.',
+    clipped: 'Byl dosažen limit profilů. Výsledky jsou částečné.',
+    missingRelatives: 'Některé příbuzné se nepodařilo načíst.',
+    promote: 'Zobrazit graf pro tuto osobu',
+  },
+  de: {
+    sourcePartial: 'Die Quelldaten sind möglicherweise unvollständig.',
+    clipped: 'Profillimit erreicht. Die Ergebnisse sind unvollständig.',
+    missingRelatives: 'Einige Verwandte konnten nicht geladen werden.',
+    promote: 'Diagramm für diese Person anzeigen',
+  },
+  en: {
+    sourcePartial: 'Source data may be incomplete.',
+    clipped: 'Profile limit reached. Results are partial.',
+    missingRelatives: 'Some relatives could not be loaded.',
+    promote: 'Show chart for this person',
+  },
+  es: {
+    sourcePartial: 'Los datos de origen pueden estar incompletos.',
+    clipped: 'Se alcanzó el límite de perfiles. Los resultados son parciales.',
+    missingRelatives: 'No se pudieron cargar algunos parientes.',
+    promote: 'Mostrar gráfico de esta persona',
+  },
+  fi: {
+    sourcePartial: 'Lähdetiedot saattavat olla puutteellisia.',
+    clipped: 'Profiiliraja saavutettu. Tulokset ovat osittaisia.',
+    missingRelatives: 'Joitakin sukulaisia ei voitu ladata.',
+    promote: 'Näytä kaavio tälle henkilölle',
+  },
+  fr: {
+    sourcePartial: 'Les données sources peuvent être incomplètes.',
+    clipped: 'Limite de profils atteinte. Les résultats sont partiels.',
+    missingRelatives: "Certains proches n'ont pas pu être chargés.",
+    promote: 'Afficher le graphique pour cette personne',
+  },
+  hu: {
+    sourcePartial: 'A forrásadatok hiányosak lehetnek.',
+    clipped: 'A profillimit elérve. Az eredmények részlegesek.',
+    missingRelatives: 'Néhány rokont nem sikerült betölteni.',
+    promote: 'Diagram megjelenítése ehhez a személyhez',
+  },
+  it: {
+    sourcePartial: 'I dati di origine potrebbero essere incompleti.',
+    clipped: 'Limite di profili raggiunto. I risultati sono parziali.',
+    missingRelatives: 'Alcuni parenti non sono stati caricati.',
+    promote: 'Mostra il grafico per questa persona',
+  },
+  nl: {
+    sourcePartial: 'De brongegevens zijn mogelijk onvolledig.',
+    clipped: 'Profiellimiet bereikt. De resultaten zijn onvolledig.',
+    missingRelatives: 'Sommige verwanten konden niet worden geladen.',
+    promote: 'Diagram voor deze persoon tonen',
+  },
+  pl: {
+    sourcePartial: 'Źródło może być niepełne.',
+    clipped: 'Osiągnięto limit profili. Wyniki są częściowe.',
+    missingRelatives: 'Brakuje danych o krewnych.',
+    promote: 'Ustaw jako osobę główną',
+  },
+  pt: {
+    sourcePartial: 'Os dados de origem podem estar incompletos.',
+    clipped: 'Limite de perfis atingido. Os resultados são parciais.',
+    missingRelatives: 'Não foi possível carregar alguns parentes.',
+    promote: 'Mostrar gráfico para esta pessoa',
+  },
+  ru: {
+    sourcePartial: 'Исходные данные могут быть неполными.',
+    clipped: 'Достигнут лимит профилей. Результаты частичные.',
+    missingRelatives: 'Не удалось загрузить некоторых родственников.',
+    promote: 'Показать диаграмму для этого человека',
+  },
+  sv: {
+    sourcePartial: 'Källdata kan vara ofullständiga.',
+    clipped: 'Profilgränsen har nåtts. Resultaten är ofullständiga.',
+    missingRelatives: 'Vissa släktingar kunde inte laddas.',
+    promote: 'Visa diagram för denna person',
+  },
+  uk: {
+    sourcePartial: 'Вихідні дані можуть бути неповними.',
+    clipped: 'Досягнуто ліміт профілів. Результати часткові.',
+    missingRelatives: 'Не вдалося завантажити деяких родичів.',
+    promote: 'Показати діаграму для цієї особи',
+  },
+};
 
 /** One instance per render; never shared with a superseding request. */
 export class ViewScope {
@@ -15,15 +116,11 @@ export class ViewScope {
     return this.sourcePartial || this.clipped || this.missingRelatives;
   }
   notice(lang: string) {
-    const pl = lang === 'pl';
+    const s = SCOPE_STRINGS[resolveLocale(lang)];
     return [
-      this.sourcePartial && (pl ? 'Źródło może być niepełne.' : 'Source data may be incomplete.'),
-      this.clipped &&
-        (pl
-          ? 'Osiągnięto limit profili. Wyniki są częściowe.'
-          : 'Profile limit reached. Results are partial.'),
-      this.missingRelatives &&
-        (pl ? 'Brakuje danych o krewnych.' : 'Some relatives could not be loaded.'),
+      this.sourcePartial && s.sourcePartial,
+      this.clipped && s.clipped,
+      this.missingRelatives && s.missingRelatives,
     ]
       .filter(Boolean)
       .join(' ');
@@ -89,8 +186,7 @@ export class ViewChrome {
     this.notice.hidden = !notice;
     if (this.promote) {
       this.promote.hidden = !selected || selected === root;
-      this.promote.textContent =
-        messages.lang === 'pl' ? 'Ustaw jako osobę główną' : 'Show chart for this person';
+      this.promote.textContent = SCOPE_STRINGS[resolveLocale(messages.lang)].promote;
     }
   }
   destroy() {

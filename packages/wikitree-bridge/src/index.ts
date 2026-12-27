@@ -26,4 +26,5 @@ export {
   type WtDateOptions,
 } from './normalize.js';
 
+export * from './locale.js';
 export * from './scope.js';

@@ -2,6 +2,7 @@
  * Settings schema definition, bounds, and parser for the Surnames List plugin.
  */
 import type { SettingsSchema, SettingsValues } from '@oaksjs/plugin';
+import { getMessages } from './i18n.js';
 
 export const MIN_GEN = 2;
 export const MAX_GEN = 8;
@@ -16,17 +17,17 @@ export interface PluginSettings {
  * Builds the localized OAKS settings schema for ancestor generations and unknown placeholders.
  */
 export function buildSettingsSchema(locale: string): SettingsSchema {
-  const isPl = locale.toLowerCase().startsWith('pl');
+  const m = getMessages(locale);
   return {
     sections: [
       {
         id: 'surnames',
-        title: isPl ? 'Nazwiska przodków' : 'Ancestor Surnames',
+        title: m.title,
         fields: [
           {
             key: 'generations',
             type: 'number',
-            label: isPl ? 'Pokolenia przodków' : 'Ancestor generations',
+            label: m.settingsGenerations,
             default: DEFAULT_GEN,
             min: MIN_GEN,
             max: MAX_GEN,
@@ -35,7 +36,7 @@ export function buildSettingsSchema(locale: string): SettingsSchema {
           {
             key: 'showUnknowns',
             type: 'boolean',
-            label: isPl ? 'Pokaż nieznane [?]' : 'Show unknown [?] placeholders',
+            label: m.settingsShowUnknowns,
             default: true,
           },
         ],

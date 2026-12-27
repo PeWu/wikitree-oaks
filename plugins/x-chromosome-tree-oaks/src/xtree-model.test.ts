@@ -211,3 +211,26 @@ it('navigates visually with arrow keys (root at bottom, ancestors above)', () =>
   expect(findNextXTreeNode(layout.nodes, 10, 'ArrowRight')?.ahnen).toBe(11);
   expect(findNextXTreeNode(layout.nodes, 11, 'ArrowDown')?.ahnen).toBe(5);
 });
+
+it('resolves all 15 locales cleanly with exact key parity against English', async () => {
+  const { CATALOG, SUPPORTED_LOCALES } = await import('./i18n.js');
+  const { buildSettingsSchema } = await import('./settings.js');
+  const en = CATALOG.en;
+  const enKeys = Object.keys(en).sort();
+  expect(SUPPORTED_LOCALES).toHaveLength(15);
+  for (const loc of SUPPORTED_LOCALES) {
+    const bundle = getMessages(loc);
+    expect(bundle.lang).toBe(loc);
+    expect(Object.keys(bundle).sort()).toEqual(enKeys);
+    for (const key of enKeys) {
+      expect(typeof (bundle as unknown as Record<string, unknown>)[key]).toBe(
+        typeof (en as unknown as Record<string, unknown>)[key],
+      );
+    }
+    expect(buildSettingsSchema(loc).sections[0]?.title).toBe(bundle.title);
+    expect(bundle.modelNotice('XX').length).toBeGreaterThan(0);
+  }
+  expect(getMessages('sv_SE.UTF-8').lang).toBe('sv');
+  expect(getMessages('xx-YY').lang).toBe('en');
+  expect(getMessages(undefined).lang).toBe('en');
+});

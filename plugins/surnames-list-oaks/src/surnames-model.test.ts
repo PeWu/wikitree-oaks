@@ -114,3 +114,25 @@ it('counts distinct profiles and groups only recorded surnames', () => {
     expect(svg).not.toContain('I2');
   }
 });
+
+it('resolves all 15 locales cleanly with exact key parity against English', async () => {
+  const { CATALOG, SUPPORTED_LOCALES } = await import('./i18n.js');
+  const en = CATALOG.en;
+  const enKeys = Object.keys(en).sort();
+  expect(SUPPORTED_LOCALES).toHaveLength(15);
+  for (const loc of SUPPORTED_LOCALES) {
+    const bundle = getMessages(loc);
+    expect(bundle.lang).toBe(loc);
+    expect(Object.keys(bundle).sort()).toEqual(enKeys);
+    for (const key of enKeys) {
+      expect(typeof (bundle as unknown as Record<string, unknown>)[key]).toBe(
+        typeof (en as unknown as Record<string, unknown>)[key],
+      );
+    }
+    expect(buildSettingsSchema(loc).sections[0]?.title).toBe(bundle.title);
+    expect(bundle.summary(2, 5).length).toBeGreaterThan(0);
+  }
+  expect(getMessages('uk-UA').lang).toBe('uk');
+  expect(getMessages('xx-YY').lang).toBe('en');
+  expect(getMessages(undefined).lang).toBe('en');
+});
