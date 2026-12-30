@@ -254,6 +254,18 @@ body {
   color: #ffffff;
 }
 
+[data-theme='dark'] .xt-rand-btn:hover,
+[data-theme='dark'] .xt-detail-btn.is-primary:hover {
+  color: #0f172a;
+}
+
+@media (max-width: 600px) {
+  .xt-detail {
+    bottom: 62px;
+    max-width: calc(100% - 28px);
+  }
+}
+
 /* Floating Zoom Toolbar */
 .xt-toolbar {
   position: absolute;

@@ -124,7 +124,8 @@ body {
 }
 
 .st-table-wrap {
-  overflow-x: auto;
+  overflow: auto;
+  max-height: 65vh;
   border: 1px solid var(--st-border);
   border-radius: 8px;
   background: var(--st-bg);
@@ -140,6 +141,7 @@ body {
 .st-table th {
   position: sticky;
   top: 0;
+  z-index: 1;
   padding: 7px 6px;
   text-align: left;
   font-size: 10.5px;

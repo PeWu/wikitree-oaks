@@ -509,7 +509,6 @@ body {
 .lm-person-name {
   font: inherit;
   padding: 0;
-  color: inherit;
   background: transparent;
   border: none;
   cursor: pointer;

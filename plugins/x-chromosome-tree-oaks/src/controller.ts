@@ -159,6 +159,16 @@ export class XTreeController {
     this.selectedOaksId = personId;
     this.refreshChrome();
     this.syncSelectionInPlace();
+    if (!personId || personId === this.currentRootOaksId) {
+      this.detailEl.hidden = true;
+      return;
+    }
+    const node = this.layout?.nodes.find((n) => n.oaksId === personId);
+    if (node) {
+      this.showDetail(node);
+    } else {
+      this.showOffGraphDetail(personId);
+    }
   }
 
   /** Applies updated host settings and reloads ancestors if generation depth changed. */
@@ -675,5 +685,55 @@ export class XTreeController {
     }
 
     this.detailEl.hidden = false;
+  }
+
+  private showOffGraphDetail(personId: string): void {
+    this.detailEl.replaceChildren();
+
+    const top = document.createElement('div');
+    top.className = 'xt-detail-top';
+    const nameEl = document.createElement('h3');
+    nameEl.className = 'xt-detail-name';
+    nameEl.textContent = this.messages.unknownAncestor;
+    const closeBtn = document.createElement('button');
+    closeBtn.type = 'button';
+    closeBtn.className = 'xt-detail-btn';
+    closeBtn.textContent = '×';
+    closeBtn.title = this.messages.closeDetail;
+    closeBtn.setAttribute('aria-label', this.messages.closeDetail);
+    closeBtn.addEventListener('click', () => {
+      this.detailEl.hidden = true;
+    });
+    top.append(nameEl, closeBtn);
+
+    const actions = document.createElement('div');
+    actions.className = 'xt-detail-actions';
+    const rootBtn = document.createElement('button');
+    rootBtn.type = 'button';
+    rootBtn.className = 'xt-detail-btn is-primary';
+    rootBtn.textContent = this.messages.setAsRoot;
+    rootBtn.addEventListener('click', () => {
+      this.detailEl.hidden = true;
+      this.ctx.setRootPerson(personId);
+    });
+    actions.append(rootBtn);
+
+    this.detailEl.append(top, actions);
+    this.detailEl.hidden = false;
+
+    void this.ctx
+      .getPeople({ ids: [personId], depth: 0 })
+      .then((res) => {
+        if (this.destroyed || this.selectedOaksId !== personId || this.detailEl.hidden) return;
+        const p = res.data.people[0];
+        const label =
+          p?.LongName?.trim() ||
+          p?.RealName?.trim() ||
+          [p?.FirstName, p?.LastNameCurrent || p?.LastNameAtBirth].filter(Boolean).join(' ').trim();
+        if (label) nameEl.textContent = label;
+      })
+      .catch(() => {
+        // Keep localized fallback name on query failure
+      });
   }
 }

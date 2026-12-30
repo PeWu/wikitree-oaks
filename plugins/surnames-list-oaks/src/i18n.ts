@@ -59,10 +59,10 @@ const PL: SurnamesMessages = {
   emptyError: (id) => `Nie udało się wczytać przodków dla profilu ${id}.`,
   summary: (u, k) =>
     `${u} ${pluralPl(u, 'unikalne nazwisko', 'unikalne nazwiska', 'unikalnych nazwisk')} · ${k} ${pluralPl(k, 'znany profil', 'znane profile', 'znanych profili')}`,
-  genLabel: (g) => (g === 0 ? 'Korzeń' : `Pok. ${g}`),
+  genLabel: (g) => (g === 0 ? 'Osoba główna' : `Pok. ${g}`),
   uniqueSurnamesLabel: 'Unikalne nazwiska:',
   heading: (name) => `Nazwiska przodków: ${name}`,
-  focusHint: 'Kliknij, aby zaznaczyć · kliknij dwukrotnie, aby ustawić jako korzeń',
+  focusHint: 'Kliknij, aby zaznaczyć · kliknij dwukrotnie, aby ustawić jako osobę główną',
   unknownSurname: 'Nieznane nazwisko',
   settingsGenerations: 'Pokolenia przodków',
   settingsShowUnknowns: 'Pokaż nieznane [?]',

@@ -185,7 +185,7 @@ const PL: StatsMessages = {
   drillColDeath: 'Śmierć',
   drillColChildren: 'Dzieci',
   drillColSiblings: 'Rodz.',
-  focusPerson: 'Ustaw jako korzeń',
+  focusPerson: 'Ustaw jako osobę główną',
   settingsMode: 'Tryb',
   settingsMaxGenerations: 'Maks. pokoleń',
   settingsGender: 'Płeć',
