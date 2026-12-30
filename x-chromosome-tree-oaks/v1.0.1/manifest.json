@@ -1,0 +1,115 @@
+{
+  "id": "x-chromosome-tree-oaks",
+  "title": "X-Chromosome Tree",
+  "description": "Illustrative X-chromosome inheritance paths, simulated recombination and segment tracing. Unspecified parent links are assumed biological. Not a DNA result.",
+  "author": "Przemek Wiech (ported from wikitree/wikitree-dynamic-tree)",
+  "homepageUrl": "https://github.com/PeWu/wikitree-oaks/tree/main/plugins/x-chromosome-tree-oaks",
+  "protocolVersion": "1",
+  "networkAccess": [],
+  "supportedFormats": [
+    "wikitree"
+  ],
+  "capabilities": {
+    "queries": [
+      "getAncestors",
+      "getPeople"
+    ],
+    "requiresCompleteDataset": false
+  },
+  "locales": {
+    "bg": {
+      "title": "Дърво на X-хромозомата",
+      "description": "Илюстративни пътища на унаследяване на X-хромозомата, симулирана рекомбинация и проследяване на сегменти. Непосочените родителски връзки се приемат за биологични. Това не е ДНК резултат.",
+      "readme": "Интерактивно **Дърво на унаследяване на X-хромозомата**, пренесено от **[wikitree/wikitree-dynamic-tree](https://github.com/wikitree/wikitree-dynamic-tree)** (`views/xTree`, лиценз MIT).\n\n### Основни функции\n\n- **Модел XX/XY:** За жени се използва XX, а за мъже — XY. При други или липсващи стойности диаграмата не е налична. Изрично небиологичните връзки се изключват; непосочените се приемат за биологични. Това не е ДНК резултат.\n- **Режим „Вероятностно дърво“:** Показва илюстративни дялове 50/50 при майчина рекомбинация надолу към основното лице.\n- **Режим „Случайна симулация“:** Генерира илюстративни точки на рекомбинация (отбелязани в червено) с бутон **Случайна генерация** за илюстриране на генетичната случайност.\n- **Проследяване на линията:** Посочете произволен предшественик, за да проследите цветните му сегменти при потомците, или щракнете за подробности.\n- **Експорт:** Готови за публикация диаграми във формати **SVG**, **PNG** и HTML за печат."
+    },
+    "cs": {
+      "title": "Strom chromozomu X",
+      "description": "Ilustrativní cesty dědičnosti chromozomu X, simulovaná rekombinace a sledování segmentů. Neuvedené rodičovské vazby jsou považovány za biologické. Nejedná se o výsledek DNA.",
+      "readme": "Interaktivní **Strom dědičnosti chromozomu X** přenesený z **[wikitree/wikitree-dynamic-tree](https://github.com/wikitree/wikitree-dynamic-tree)** (`views/xTree`, licence MIT).\n\n### Hlavní funkce\n\n- **Model XX/XY:** Pro ženy se používá XX a pro muže XY. Při jiných nebo chybějících hodnotách není graf dostupný. Výslovně nebiologické vazby jsou vyloučeny; neuvedené jsou považovány za biologické. Nejedná se o výsledek DNA.\n- **Režim Pravděpodobnostní strom:** Zobrazuje ilustrativní podíly 50/50 při mateřské rekombinaci směrem k výchozí osobě.\n- **Režim Náhodná simulace:** Generuje ilustrativní body rekombinace (označené červeně) s tlačítkem **Náhodně znovu** pro ukázku genetické náhodnosti.\n- **Sledování linie:** Najeďte na libovolného předka a sledujte jeho barevné segmenty u potomků, nebo klikněte pro zobrazení podrobností.\n- **Export:** Grafy připravené k publikaci ve formátech **SVG**, **PNG** a HTML pro tisk."
+    },
+    "de": {
+      "title": "X-Chromosom-Baum",
+      "description": "Veranschaulichung der X-Chromosom-Vererbungspfade, simulierte Rekombination und Segmentverfolgung. Nicht angegebene Elternbeziehungen gelten als biologisch. Kein DNA-Ergebnis.",
+      "readme": "Interaktiver **X-Chromosom-Vererbungsbaum**, portiert aus **[wikitree/wikitree-dynamic-tree](https://github.com/wikitree/wikitree-dynamic-tree)** (`views/xTree`, MIT-Lizenz).\n\n### Highlights\n\n- **XX/XY-Modell:** Für Frauen wird XX und für Männer XY verwendet. Bei anderen oder fehlenden Angaben ist das Diagramm nicht verfügbar. Ausdrücklich nicht-biologische Verbindungen werden ausgeschlossen; nicht angegebene gelten als biologisch. Kein DNA-Ergebnis.\n- **Modus Wahrscheinlichkeitsbaum:** Zeigt veranschaulichende 50/50-Anteile der mütterlichen Rekombination bis zur Ausgangsperson.\n- **Modus Zufallssimulation:** Erzeugt veranschaulichende Rekombinationspunkte (rot markiert) mit der Schaltfläche **Neu auslosen**, um genetische Zufälligkeit zu verdeutlichen.\n- **Linienverfolgung:** Fahren Sie über einen Vorfahren, um dessen Farbsegmente bei Nachkommen zu verfolgen, oder klicken Sie für Details.\n- **Exporte:** Publikationsreife **SVG**-, **PNG**- und druckbare HTML-Diagramme."
+    },
+    "es": {
+      "title": "Árbol del cromosoma X",
+      "description": "Rutas ilustrativas de herencia del cromosoma X, recombinación simulada y seguimiento de segmentos. Los vínculos parentales no especificados se asumen biológicos. No es un resultado de ADN.",
+      "readme": "**Árbol interactivo de herencia del cromosoma X** portado desde **[wikitree/wikitree-dynamic-tree](https://github.com/wikitree/wikitree-dynamic-tree)** (`views/xTree`, licencia MIT).\n\n### Funciones destacadas\n\n- **Modelo XX/XY:** Para mujeres se usa XX y para hombres XY. Con otros valores o si faltan, el gráfico no está disponible. Los vínculos explícitamente no biológicos se excluyen; los no especificados se asumen biológicos. No es un resultado de ADN.\n- **Modo Árbol de probabilidad:** Muestra proporciones ilustrativas de recombinación materna 50/50 hacia la persona raíz.\n- **Modo Simulación aleatoria:** Genera puntos ilustrativos de recombinación (marcados en rojo) con el botón **Aleatorizar** para ilustrar el azar genético.\n- **Seguimiento de linaje:** Pase el cursor sobre cualquier antepasado para seguir sus segmentos de color en los descendientes, o haga clic para ver detalles.\n- **Exportaciones:** Gráficos listos para publicar en **SVG**, **PNG** y HTML imprimible."
+    },
+    "fi": {
+      "title": "X-kromosomipuu",
+      "description": "Havainnollistavat X-kromosomin periytymispolut, simuloitu rekombinaatio ja segmenttien seuranta. Määrittelemättömät vanhemmuusyhteydet oletetaan biologisiksi. Tämä ei ole DNA-tulos.",
+      "readme": "Vuorovaikutteinen **X-kromosomin periytymispuu**, portattu projektista **[wikitree/wikitree-dynamic-tree](https://github.com/wikitree/wikitree-dynamic-tree)** (`views/xTree`, MIT-lisenssi).\n\n### Tärkeimmät ominaisuudet\n\n- **XX/XY-malli:** Naisilla käytetään mallia XX ja miehillä XY. Muilla tai puuttuvilla arvoilla kaavio ei ole käytettävissä. Erikseen ei-biologisiksi merkityt yhteydet jätetään pois; määrittelemättömät oletetaan biologisiksi. Tämä ei ole DNA-tulos.\n- **Todennäköisyyspuu-tila:** Näyttää havainnollistavat 50/50 äidin rekombinaatio-osuudet päähenkilöön saakka.\n- **Satunnaissimulaatio-tila:** Luo havainnollistavia rekombinaatiokohtia (merkitty punaisella) **Arvo uudelleen** -painikkeella geneettisen satunnaisuuden havainnollistamiseksi.\n- **Linjan seuranta:** Vie osoitin minkä tahansa esivanhemman päälle seurataksesi hänen värisegmenttejään jälkeläisissä, tai napsauta nähdäksesi tiedot.\n- **Viennit:** Julkaisuvalmiit **SVG**-, **PNG**- ja tulostettavat HTML-kaaviot."
+    },
+    "fr": {
+      "title": "Arbre du chromosome X",
+      "description": "Parcours illustratifs de transmission du chromosome X, recombinaison simulée et suivi des segments. Les liens parentaux non précisés sont supposés biologiques. Ce n'est pas un résultat ADN.",
+      "readme": "**Arbre interactif de transmission du chromosome X** porté depuis **[wikitree/wikitree-dynamic-tree](https://github.com/wikitree/wikitree-dynamic-tree)** (`views/xTree`, licence MIT).\n\n### Points forts\n\n- **Modèle XX/XY :** Le modèle XX est utilisé pour les femmes et XY pour les hommes. Pour d'autres valeurs ou en cas d'absence, le graphique est indisponible. Les liens explicitement non biologiques sont exclus ; les liens non précisés sont supposés biologiques. Ce n'est pas un résultat ADN.\n- **Mode Arbre de probabilité :** Affiche les parts théoriques de recombinaison maternelle 50/50 jusqu'à la personne racine.\n- **Mode Simulation aléatoire :** Génère des points de recombinaison illustratifs (marqués en rouge) avec le bouton **Générer** pour illustrer le hasard génétique.\n- **Suivi de lignée :** Survolez un ancêtre pour suivre ses segments colorés chez ses descendants, ou cliquez pour consulter les détails.\n- **Exports :** Graphiques prêts à publier en **SVG**, **PNG** et HTML imprimable."
+    },
+    "hu": {
+      "title": "X-kromoszóma fa",
+      "description": "Szemléltető X-kromoszóma öröklődési útvonalak, szimulált rekombináció és szegmenskövetés. A meg nem adott szülői kapcsolatok biológiainak minősülnek. Ez nem DNS-eredmény.",
+      "readme": "Interaktív **X-kromoszóma öröklődési fa** a **[wikitree/wikitree-dynamic-tree](https://github.com/wikitree/wikitree-dynamic-tree)** projektből átvéve (`views/xTree`, MIT licenc).\n\n### Főbb jellemzők\n\n- **XX/XY modell:** Nők esetén XX, férfiak esetén XY modellt használ. Más vagy hiányzó érték esetén a diagram nem érhető el. A kifejezetten nem biológiai kapcsolatok ki vannak zárva; a meg nem adottak biológiainak minősülnek. Ez nem DNS-eredmény.\n- **Valószínűségi fa mód:** Szemléltető 50/50 arányú anyai rekombinációt mutat a kiinduló személyig.\n- **Véletlenszerű szimuláció mód:** Szemléltető rekombinációs pontokat (pirossal jelölve) hoz létre az **Újrasorsolás** gombbal a genetikai véletlenszerűség bemutatására.\n- **Ágkövetés:** Vigye az egérmutatót bármely ős fölé, hogy kövesse színes szegmenseit a leszármazottakban, vagy kattintson a részletekhez.\n- **Exportálás:** Publikálásra kész **SVG**, **PNG** és nyomtatható HTML diagramok."
+    },
+    "it": {
+      "title": "Albero del cromosoma X",
+      "description": "Percorsi illustrativi di ereditarietà del cromosoma X, ricombinazione simulata e tracciamento dei segmenti. I legami genitoriali non specificati sono considerati biologici. Non è un risultato del DNA.",
+      "readme": "**Albero interattivo di ereditarietà del cromosoma X** portato da **[wikitree/wikitree-dynamic-tree](https://github.com/wikitree/wikitree-dynamic-tree)** (`views/xTree`, licenza MIT).\n\n### Funzionalità principali\n\n- **Modello XX/XY:** Per le donne si usa XX e per gli uomini XY. Con altri valori o valori mancanti il grafico non è disponibile. I legami esplicitamente non biologici sono esclusi; quelli non specificati sono considerati biologici. Non è un risultato del DNA.\n- **Modalità Albero di probabilità:** Mostra quote illustrative di ricombinazione materna 50/50 fino alla persona radice.\n- **Modalità Simulazione casuale:** Genera punti di ricombinazione illustrativi (segnati in rosso) con il pulsante **Casuale** per mostrare la casualità genetica.\n- **Tracciamento della discendenza:** Passa il mouse su qualsiasi antenato per seguire i suoi segmenti colorati nei discendenti, oppure fai clic per i dettagli.\n- **Esportazioni:** Grafici pronti per la pubblicazione in **SVG**, **PNG** e HTML stampabile."
+    },
+    "nl": {
+      "title": "X-chromosoomboom",
+      "description": "Illustratieve overervingspaden van het X-chromosoom, gesimuleerde recombinatie en segmenttracering. Niet-gespecificeerde ouderrelaties worden als biologisch beschouwd. Geen DNA-resultaat.",
+      "readme": "Interactieve **X-chromosoom-overervingsboom**, overgezet uit **[wikitree/wikitree-dynamic-tree](https://github.com/wikitree/wikitree-dynamic-tree)** (`views/xTree`, MIT-licentie).\n\n### Hoogtepunten\n\n- **XX/XY-model:** Voor vrouwen wordt XX gebruikt en voor mannen XY. Bij andere of ontbrekende waarden is het diagram niet beschikbaar. Uitdrukkelijk niet-biologische relaties worden uitgesloten; niet-gespecificeerde relaties worden als biologisch beschouwd. Geen DNA-resultaat.\n- **Modus Waarschijnlijkheidsboom:** Toont illustratieve 50/50-aandelen van moederlijke recombinatie tot aan de hoofdpersoon.\n- **Modus Willekeurige simulatie:** Genereert illustratieve recombinatiepunten (rood gemarkeerd) met de knop **Willekeurig** om genetische willekeur te tonen.\n- **Lijntracering:** Beweeg over een voorouder om de kleursegmenten bij nakomelingen te volgen, of klik voor details.\n- **Exports:** Publicatieklare **SVG**-, **PNG**- en afdrukbare HTML-diagrammen."
+    },
+    "pl": {
+      "title": "Drzewo chromosomu X",
+      "description": "Poglądowy model dziedziczenia chromosomu X, symulacja rekombinacji i śledzenie segmentów. Nieopisane więzi uznano za biologiczne. To nie jest wynik badania DNA.",
+      "readme": "Interaktywne **Drzewo dziedziczenia chromosomu X** przeniesione z **[wikitree/wikitree-dynamic-tree](https://github.com/wikitree/wikitree-dynamic-tree)** (`views/xTree`, licencja MIT).\n\n### Najważniejsze funkcje\n\n- **Model XX/XY:** Dla kobiet przyjęto XX, dla mężczyzn — XY. Dla innych wpisów wykres jest niedostępny. Pomijamy znane więzi niebiologiczne, a nieopisane uznajemy za biologiczne. To nie jest wynik badania DNA.\n- **Tryb drzewa prawdopodobieństwa:** Pokazuje teoretyczne udziały przy rekombinacji 50/50 u matki w każdym pokoleniu.\n- **Tryb symulacji losowej:** Generuje losowe punkty rekombinacji (oznaczone na czerwono) z przyciskiem **Losuj ponownie**.\n- **Śledzenie linii:** Najedź na przodka, aby podświetlić jego segmenty u potomków, lub kliknij, aby wyświetlić szczegóły.\n- **Eksport:** Gotowe do publikacji wykresy **SVG**, **PNG** oraz widok do druku (HTML)."
+    },
+    "pt": {
+      "title": "Árvore do cromossomo X",
+      "description": "Caminhos ilustrativos de herança do cromossomo X, recombinação simulada e rastreamento de segmentos. Vínculos parentais não especificados são assumidos como biológicos. Não é um resultado de DNA.",
+      "readme": "**Árvore interativa de herança do cromossomo X** portada de **[wikitree/wikitree-dynamic-tree](https://github.com/wikitree/wikitree-dynamic-tree)** (`views/xTree`, licença MIT).\n\n### Destaques\n\n- **Modelo XX/XY:** Para mulheres usa-se XX e para homens XY. Com outros valores ou ausentes, o gráfico fica indisponível. Vínculos explicitamente não biológicos são excluídos; os não especificados são assumidos como biológicos. Não é um resultado de DNA.\n- **Modo Árvore de probabilidade:** Exibe parcelas ilustrativas de recombinação materna 50/50 até a pessoa raiz.\n- **Modo Simulação aleatória:** Gera pontos ilustrativos de recombinação (marcados em vermelho) com o botão **Aleatorizar** para ilustrar a aleatoriedade genética.\n- **Rastreamento de linhagem:** Passe o cursor sobre qualquer antepassado para acompanhar seus segmentos coloridos nos descendentes, ou clique para ver detalhes.\n- **Exportações:** Gráficos prontos para publicação em **SVG**, **PNG** e HTML imprimível."
+    },
+    "ru": {
+      "title": "Дерево X-хромосомы",
+      "description": "Иллюстративные пути наследования X-хромосомы, симуляция рекомбинации и отслеживание сегментов. Неуказанные родительские связи считаются биологическими. Это не результат ДНК-теста.",
+      "readme": "Интерактивное **Дерево наследования X-хромосомы**, перенесённое из **[wikitree/wikitree-dynamic-tree](https://github.com/wikitree/wikitree-dynamic-tree)** (`views/xTree`, лицензия MIT).\n\n### Основные возможности\n\n- **Модель XX/XY:** Для женщин используется XX, для мужчин — XY. При других или отсутствующих значениях диаграмма недоступна. Явно небиологические связи исключаются; неуказанные считаются биологическими. Это не результат ДНК-теста.\n- **Режим «Вероятностное дерево»:** Показывает иллюстративные доли материнской рекомбинации 50/50 вплоть до исходного лица.\n- **Режим «Случайная симуляция»:** Генерирует иллюстративные точки рекомбинации (отмечены красным) с кнопкой **Перемешать**, чтобы показать генетическую случайность.\n- **Отслеживание линии:** Наведите указатель на любого предка, чтобы проследить его цветные сегменты у потомков, или нажмите для просмотра подробностей.\n- **Экспорт:** Готовые к публикации диаграммы в форматах **SVG**, **PNG** и HTML для печати."
+    },
+    "sv": {
+      "title": "X-kromosomträd",
+      "description": "Illustrativa arvsvägar för X-kromosomen, simulerad rekombination och segmentspårning. Ospecificerade föräldrakopplingar antas vara biologiska. Detta är inte ett DNA-resultat.",
+      "readme": "Interaktivt **X-kromosom-arvsträd**, portat från **[wikitree/wikitree-dynamic-tree](https://github.com/wikitree/wikitree-dynamic-tree)** (`views/xTree`, MIT-licens).\n\n### Höjdpunkter\n\n- **XX/XY-modell:** För kvinnor används XX och för män XY. Vid andra eller saknade värden är diagrammet inte tillgängligt. Uttryckligen icke-biologiska kopplingar utesluts; ospecificerade antas vara biologiska. Detta är inte ett DNA-resultat.\n- **Läget Sannolikhetsträd:** Visar illustrativa 50/50-andelar av moderns rekombination ned till huvudpersonen.\n- **Läget Slumpmässig simulering:** Genererar illustrativa rekombinationspunkter (markerade i rött) med knappen **Slumpa** för att visa genetisk slumpmässighet.\n- **Linjespårning:** Hovra över valfri ana för att följa dess färgsegment hos ättlingar, eller klicka för detaljer.\n- **Exporter:** Publiceringsklara **SVG**-, **PNG**- och utskriftsbara HTML-diagram."
+    },
+    "uk": {
+      "title": "Дерево X-хромосоми",
+      "description": "Ілюстративні шляхи успадкування X-хромосоми, симуляція рекомбінації та відстеження сегментів. Невказані батьківські звʼязки вважаються біологічними. Це не результат ДНК-тесту.",
+      "readme": "Інтерактивне **Дерево успадкування X-хромосоми**, перенесене з **[wikitree/wikitree-dynamic-tree](https://github.com/wikitree/wikitree-dynamic-tree)** (`views/xTree`, ліцензія MIT).\n\n### Основні можливості\n\n- **Модель XX/XY:** Для жінок використовується XX, для чоловіків — XY. За інших або відсутніх значень діаграма недоступна. Явно небіологічні звʼязки виключаються; невказані вважаються біологічними. Це не результат ДНК-тесту.\n- **Режим «Ймовірнісне дерево»:** Показує ілюстративні частки материнської рекомбінації 50/50 аж до головної особи.\n- **Режим «Випадкова симуляція»:** Генерує ілюстративні точки рекомбінації (позначені червоним) за допомогою кнопки **Згенерувати знову**, щоб показати генетичну випадковість.\n- **Відстеження лінії:** Наведіть курсор на будь-якого предка, щоб простежити його кольорові сегменти у нащадків, або натисніть для перегляду подробиць.\n- **Експорт:** Готові до публікації діаграми у форматах **SVG**, **PNG** та HTML для друку."
+    }
+  },
+  "version": "1.0.1",
+  "license": "MIT",
+  "repositoryUrl": "https://github.com/PeWu/wikitree-oaks",
+  "readme": "Interactive **X-Chromosome Inheritance Tree** ported from **[wikitree/wikitree-dynamic-tree](https://github.com/wikitree/wikitree-dynamic-tree)** (`views/xTree`, MIT license).\n\n### Highlights\n\n- **XX/XY model:** Female uses XX and Male uses XY. Other or missing values leave the chart unavailable. Explicit non-birth links are excluded; unspecified links are assumed biological. This is not a DNA result.\n- **Probability Tree mode:** Displays illustrative 50/50 maternal recombination shares flowing down to the root.\n- **Random Simulation mode:** Generates illustrative crossover breakpoints (marked in red) with a one-click **Randomize** button to illustrate genetic randomness.\n- **Lineage tracing:** Hover any ancestor to trace their color segments in descendants, or click to inspect details.\n- **Exports:** Publication-ready **SVG**, **PNG**, and printable HTML charts.",
+  "changelog": [
+    {
+      "version": "1.0.1",
+      "date": "2026-12-30",
+      "changes": [
+        "Showed the bottom-left detail card and re-root action when selecting on-graph or off-graph people from sibling panes.",
+        "Prevented the detail card from overlapping the zoom toolbar on narrow panes and improved dark-mode button hover contrast."
+      ]
+    },
+    {
+      "version": "1.0.0",
+      "date": "2026-12-27",
+      "changes": [
+        "Initial stable 1.0.0 release targeting `@oaksjs/plugin` 1.0.0 (pre-1.0.0 history is preserved in git)."
+      ]
+    }
+  ],
+  "releaseDate": "2026-12-30",
+  "bundleUrl": "https://pewu.github.io/wikitree-oaks/x-chromosome-tree-oaks/v1.0.1/plugin.js",
+  "sha256": "bff56d32d3b7acac778ba35420deb1751d1ea1d68382868b36d94386d4af6c1f"
+}
