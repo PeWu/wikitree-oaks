@@ -271,6 +271,100 @@ it('distinguishes eager scoped data, lazy uncertainty and explicit truncation', 
   truncated.observe({ complete: true, scope: { truncated: true } }, { isEager: true });
   expect(truncated.sourcePartial).toBe(true);
 });
+
+it('treats depth-horizon truncation at the requested generation count as complete, while flagging early or reasoned truncation', async () => {
+  const { ViewScope } = await import('./index.js');
+
+  // Ancestors horizon matching requested depth -> not partial
+  const ancHorizon = new ViewScope();
+  ancHorizon.observe(
+    { complete: false, scope: { ancestorGenerations: 4, truncated: true } },
+    { isEager: false },
+    { requestedAncestors: 4 },
+  );
+  expect(ancHorizon.sourcePartial).toBe(false);
+  expect(ancHorizon.incomplete).toBe(false);
+
+  // Descendants horizon matching requested depth -> not partial
+  const descHorizon = new ViewScope();
+  descHorizon.observe(
+    { complete: false, scope: { descendantGenerations: 5, truncated: true } },
+    { isEager: false },
+    { requestedDescendants: 5 },
+  );
+  expect(descHorizon.sourcePartial).toBe(false);
+
+  // Early truncation (fewer generations returned than requested) -> partial
+  const earlyAnc = new ViewScope();
+  earlyAnc.observe(
+    { complete: false, scope: { ancestorGenerations: 2, truncated: true } },
+    { isEager: false },
+    { requestedAncestors: 4 },
+  );
+  expect(earlyAnc.sourcePartial).toBe(true);
+
+  const earlyDesc = new ViewScope();
+  earlyDesc.observe(
+    { complete: false, scope: { descendantGenerations: 3, truncated: true } },
+    { isEager: false },
+    { requestedDescendants: 5 },
+  );
+  expect(earlyDesc.sourcePartial).toBe(true);
+
+  // Truncation with explicit reason (e.g. API profile limit) -> partial
+  const reasoned = new ViewScope();
+  reasoned.observe(
+    {
+      complete: false,
+      scope: { ancestorGenerations: 4, truncated: true, reason: 'Profile cap reached' },
+    },
+    { isEager: false },
+    { requestedAncestors: 4 },
+  );
+  expect(reasoned.sourcePartial).toBe(true);
+
+  // Truncation without generation bounds (e.g. getPeople nuclear query) -> partial
+  const nuclearTruncated = new ViewScope();
+  nuclearTruncated.observe({ complete: false, scope: { truncated: true } }, { isEager: false });
+  expect(nuclearTruncated.sourcePartial).toBe(true);
+
+  // End-to-end through WikiTreeOaksBridge.getScopedPeople
+  const dataset = createMockDataset();
+  const { ctx, getAncestors, getDescendants, getPeople } = createMockContext(dataset);
+  (ctx as unknown as { init?: { sourceInfo?: { isEager: boolean } } }).init = {
+    sourceInfo: { isEager: false },
+  };
+  getAncestors.mockResolvedValue({
+    format: 'wikitree',
+    complete: false,
+    scope: { rootPersonId: 'I3', ancestorGenerations: 4, truncated: true },
+    data: { people: [dataset.I3!, dataset.I1!, dataset.I2!] },
+  });
+  getDescendants.mockResolvedValue({
+    format: 'wikitree',
+    complete: false,
+    scope: { rootPersonId: 'I1', descendantGenerations: 3, truncated: true },
+    data: { people: [dataset.I1!, dataset.I3!] },
+  });
+  getPeople.mockResolvedValue({
+    format: 'wikitree',
+    complete: false,
+    scope: { rootPersonId: 'I3', truncated: false },
+    data: { people: [dataset.I3!, dataset.I1!, dataset.I2!] },
+  });
+
+  const bridge = createWikiTreeBridge(ctx);
+  const ancRes = await bridge.getScopedPeople('Stats', ['I3'], [], { ancestors: 4 });
+  expect(ancRes.scope.sourcePartial).toBe(false);
+  expect(ancRes.scope.incomplete).toBe(false);
+
+  const descRes = await bridge.getScopedPeople('Stats', ['I1'], [], { descendants: 3 });
+  expect(descRes.scope.sourcePartial).toBe(false);
+  expect(descRes.scope.incomplete).toBe(false);
+
+  const cappedRes = await bridge.getScopedPeople('Stats', ['I3'], [], { ancestors: 6 });
+  expect(cappedRes.scope.sourcePartial).toBe(true);
+});
 it('preserves qualified dates during sparse enrichment', async () => {
   const { mergeNormalizedPerson } = await import('./index.js');
   const p = normalizeWikiTreePerson({

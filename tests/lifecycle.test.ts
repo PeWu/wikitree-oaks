@@ -301,3 +301,178 @@ it('cancels one-hop enrichment on teardown without publishing a partial report',
     host.close();
   }
 });
+
+it('shows Children and Siblings on lazy WikiTree-style sources when ancestor/descendant depth hits the requested horizon', async () => {
+  // Flat WikiTree action=getPeople profiles (Father/Mother links, no nested Children/Siblings).
+  const root: WikiTreePerson = {
+    Id: 10,
+    Name: 'Hanover-230',
+    FirstName: 'Victoria',
+    LastNameAtBirth: 'Hanover',
+    Gender: 'Female',
+    BirthDate: '1819-05-24',
+    DeathDate: '1901-01-22',
+    Father: 20,
+    Mother: 21,
+  };
+  const halfSib1: WikiTreePerson = {
+    Id: 11,
+    Name: 'Leiningen-10',
+    FirstName: 'Carl',
+    LastNameAtBirth: 'Leiningen',
+    Gender: 'Male',
+    BirthDate: '1804-09-12',
+    Mother: 21,
+  };
+  const halfSib2: WikiTreePerson = {
+    Id: 12,
+    Name: 'Leiningen-11',
+    FirstName: 'Feodora',
+    LastNameAtBirth: 'Leiningen',
+    Gender: 'Female',
+    BirthDate: '1807-12-07',
+    Mother: 21,
+  };
+  const father: WikiTreePerson = {
+    Id: 20,
+    Name: 'Hanover-229',
+    FirstName: 'Edward',
+    LastNameAtBirth: 'Hanover',
+    Gender: 'Male',
+    BirthDate: '1767-11-02',
+    DeathDate: '1820-01-23',
+    Father: 30,
+    Mother: 31,
+  };
+  const mother: WikiTreePerson = {
+    Id: 21,
+    Name: 'Saxe-Coburg-Saalfeld-1',
+    FirstName: 'Victoria',
+    LastNameAtBirth: 'Saxe-Coburg-Saalfeld',
+    Gender: 'Female',
+    BirthDate: '1786-08-17',
+    DeathDate: '1861-03-16',
+    Father: 32,
+    Mother: 33,
+  };
+  const uncle: WikiTreePerson = {
+    Id: 22,
+    Name: 'Hanover-228',
+    FirstName: 'George',
+    LastNameAtBirth: 'Hanover',
+    Gender: 'Male',
+    BirthDate: '1762-08-12',
+    Father: 30,
+    Mother: 31,
+  };
+  const child1: WikiTreePerson = {
+    Id: 40,
+    Name: 'Saxe-Coburg-Gotha-1',
+    FirstName: 'Victoria',
+    LastNameAtBirth: 'Saxe-Coburg-Gotha',
+    Gender: 'Female',
+    BirthDate: '1840-11-21',
+    Mother: 10,
+  };
+  const child2: WikiTreePerson = {
+    Id: 41,
+    Name: 'Saxe-Coburg-Gotha-2',
+    FirstName: 'Edward',
+    LastNameAtBirth: 'Saxe-Coburg-Gotha',
+    Gender: 'Male',
+    BirthDate: '1841-11-09',
+    Mother: 10,
+  };
+  const grandChild: WikiTreePerson = {
+    Id: 50,
+    Name: 'Hohenzollern-1',
+    FirstName: 'Wilhelm',
+    LastNameAtBirth: 'Hohenzollern',
+    Gender: 'Male',
+    BirthDate: '1859-01-27',
+    Mother: 40,
+  };
+
+  let truncateNuclear = false;
+  const host = createMockPluginHost({
+    dataFormat: 'wikitree',
+    sourceInfo: { isEager: false },
+    allowedQueries: ['getPeople', 'getAncestors', 'getDescendants'],
+    onGetPeople: async (params) => ({
+      format: 'wikitree' as const,
+      complete: false,
+      scope: { rootPersonId: params.ids[0], truncated: params.depth ? truncateNuclear : false },
+      data: {
+        people:
+          params.depth === 0
+            ? [root]
+            : [root, halfSib1, halfSib2, father, mother, uncle, child1, child2],
+      },
+    }),
+    onGetAncestors: async (params) => ({
+      format: 'wikitree' as const,
+      complete: false,
+      // Frontier parents (Father/Mother 30..33) exist beyond the requested generations
+      scope: {
+        rootPersonId: params.personId,
+        ancestorGenerations: params.generations,
+        truncated: true,
+      },
+      data: { people: [root, father, mother] },
+    }),
+    onGetDescendants: async (params) => ({
+      format: 'wikitree' as const,
+      complete: false,
+      // Further descendants exist beyond the requested depth
+      scope: {
+        rootPersonId: params.personId,
+        descendantGenerations: params.generations,
+        truncated: true,
+      },
+      data: { people: [root, child1, child2, grandChild] },
+    }),
+  });
+
+  const plugin = createPlugin(createStatsPluginCallbacks(), { port: host.port });
+  try {
+    await host.init({ rootPersonId: 'Hanover-230', locale: 'en', settings: { generations: 2 } });
+    const row = (degree: number) =>
+      document.querySelector(`[data-degree="${degree}"]`)!.closest('tr')!;
+
+    // Ancestors mode: Gen 1 (Self) has 2 siblings and '—' children; Gen 2 (Parents) avg 2 children ((1+3)/2), avg 1 sibling ((1+0)/2 -> 1)
+    await vi.waitFor(() => expect(row(0).lastElementChild?.textContent).toBe('2'));
+    expect(row(0).lastElementChild?.previousElementSibling?.textContent).toBe('—');
+    expect(row(1).lastElementChild?.previousElementSibling?.textContent).toBe('2');
+    expect(row(1).lastElementChild?.textContent).toBe('1');
+    expect((await host.exportChart('svg')).data).not.toContain('Source data may be incomplete.');
+
+    // Drill-down table also displays exact children/siblings counts
+    document.querySelector<HTMLButtonElement>('[data-degree="1"]')!.click();
+    const drillRows = [...document.querySelectorAll('.st-drilldown tbody tr')];
+    expect(drillRows).toHaveLength(2);
+    expect(drillRows.map((tr) => tr.lastElementChild?.previousElementSibling?.textContent)).toEqual(
+      ['1', '3'],
+    );
+    expect(drillRows.map((tr) => tr.lastElementChild?.textContent)).toEqual(['1', '0']);
+
+    // Descendants mode: depth-horizon truncation beyond requested generations does not suppress counts
+    await host.setSettings({ mode: 'descendants', generations: 2 });
+    await vi.waitFor(() =>
+      expect(row(0).lastElementChild?.previousElementSibling?.textContent).toBe('2'),
+    );
+    expect(row(0).lastElementChild?.textContent).toBe('—');
+    expect(row(1).lastElementChild?.previousElementSibling?.textContent).toBe('1'); // (1+0)/2 = 0.5 -> 1
+    expect(row(1).lastElementChild?.textContent).toBe('1');
+    expect((await host.exportChart('svg')).data).not.toContain('Source data may be incomplete.');
+
+    // Genuine truncation on nuclear expansion still suppresses Children/Siblings and shows notice
+    truncateNuclear = true;
+    await host.setSettings({ mode: 'ancestors', generations: 2 });
+    await vi.waitFor(() => expect(row(0).lastElementChild?.textContent).toBe('—'));
+    expect(row(1).lastElementChild?.previousElementSibling?.textContent).toBe('—');
+    expect((await host.exportChart('svg')).data).toContain('Source data may be incomplete.');
+  } finally {
+    plugin.destroy();
+    host.close();
+  }
+});

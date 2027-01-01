@@ -101,6 +101,34 @@ const SCOPE_STRINGS: Record<SupportedLocale, ScopeStrings> = {
   },
 };
 
+export interface ObserveQueryBounds {
+  requestedAncestors?: number;
+  requestedDescendants?: number;
+}
+
+function isDepthHorizonTruncation(
+  response: Parameters<typeof isPartialSubgraph>[0],
+  bounds?: ObserveQueryBounds,
+): boolean {
+  const scope = response.scope;
+  if (!scope || scope.truncated !== true || scope.reason) return false;
+  if (
+    bounds?.requestedAncestors !== undefined &&
+    typeof scope.ancestorGenerations === 'number' &&
+    scope.ancestorGenerations >= bounds.requestedAncestors
+  ) {
+    return true;
+  }
+  if (
+    bounds?.requestedDescendants !== undefined &&
+    typeof scope.descendantGenerations === 'number' &&
+    scope.descendantGenerations >= bounds.requestedDescendants
+  ) {
+    return true;
+  }
+  return false;
+}
+
 /** One instance per render; never shared with a superseding request. */
 export class ViewScope {
   sourcePartial = false;
@@ -109,7 +137,9 @@ export class ViewScope {
   observe(
     response: Parameters<typeof isPartialSubgraph>[0],
     source?: Parameters<typeof isPartialSubgraph>[1],
+    bounds?: ObserveQueryBounds,
   ) {
+    if (isDepthHorizonTruncation(response, bounds)) return;
     this.sourcePartial ||= isPartialSubgraph(response, source);
   }
   get incomplete() {

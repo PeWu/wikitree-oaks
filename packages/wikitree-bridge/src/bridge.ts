@@ -600,7 +600,9 @@ export class WikiTreeOaksBridge {
             .getAncestors({ personId: oaksId, generations: ancestors }, { signal })
             .then((res) => {
               throwIfAborted(signal);
-              options.scope?.observe(res, this.ctx.init?.sourceInfo);
+              options.scope?.observe(res, this.ctx.init?.sourceInfo, {
+                requestedAncestors: ancestors,
+              });
               const profiles = this.ingestData(res.data);
               addCollected(profiles);
             }),
@@ -615,7 +617,9 @@ export class WikiTreeOaksBridge {
             .getDescendants({ personId: oaksId, generations: descendants }, { signal })
             .then((res) => {
               throwIfAborted(signal);
-              options.scope?.observe(res, this.ctx.init?.sourceInfo);
+              options.scope?.observe(res, this.ctx.init?.sourceInfo, {
+                requestedDescendants: descendants,
+              });
               const profiles = this.ingestData(res.data);
               addCollected(profiles);
             }),
