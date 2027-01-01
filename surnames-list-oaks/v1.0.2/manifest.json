@@ -1,0 +1,121 @@
+{
+  "id": "surnames-list-oaks",
+  "title": "Surnames List",
+  "description": "Paternal and maternal ancestor surnames matrix ported from wikitree/wikitree-dynamic-tree: displays surnames by generation, scales and highlights each unique surname on its first appearance, cross-highlights repeated surnames on hover, and exports SVG/PNG/print reports.",
+  "author": "Przemek Wiech (ported from wikitree/wikitree-dynamic-tree)",
+  "homepageUrl": "https://github.com/PeWu/wikitree-oaks/tree/main/plugins/surnames-list-oaks",
+  "protocolVersion": "1",
+  "networkAccess": [],
+  "supportedFormats": [
+    "wikitree"
+  ],
+  "capabilities": {
+    "queries": [
+      "getAncestors",
+      "getPeople"
+    ],
+    "requiresCompleteDataset": false
+  },
+  "locales": {
+    "bg": {
+      "title": "Списък на фамилиите",
+      "description": "Матрица на фамилиите на предците по бащина и майчина линия, пренесена от wikitree/wikitree-dynamic-tree: показва фамилиите по поколения, откроява всяка уникална фамилия при първата ѝ поява, подчертава повторенията при посочване и експортира отчети в SVG, PNG и печат.",
+      "readme": "Визуализация **Списък на фамилиите** на предците, пренесена от **[wikitree/wikitree-dynamic-tree](https://github.com/wikitree/wikitree-dynamic-tree)** (`views/surnames`, лиценз MIT).\n\n### Основни функции\n\n- **Разделение по бащина и майчина линия:** Всеки ред на поколение ясно разделя предците по линия на бащата и по линия на майката.\n- **Открояване на уникалните фамилии:** Всяка фамилия се удебелява и мащабира според поколението при първата ѝ поява, а повторенията се показват по-дискретно с опционални заместители `[?]` за неизвестни.\n- **Кръстосано открояване:** Посочете произволна фамилия или етикет в обобщението, за да осветите всички нейни срещания през поколенията.\n- **Експорт:** Изчистени самостоятелни отчети във формати **SVG**, **PNG** и HTML за печат.\n\nОбщият брой профили отчита отделните хора. Честотата на фамилиите отчита позициите, включително повтарящите се предци. Групират се само фамилиите по рождение или настоящите фамилии. Известно лице без фамилия отново се показва като [?]."
+    },
+    "cs": {
+      "title": "Seznam příjmení",
+      "description": "Přehled příjmení předků z otcovy a matčiny strany přenesený z wikitree/wikitree-dynamic-tree: zobrazuje příjmení podle generací, zvýrazňuje každé jedinečné příjmení při prvním výskytu, podsvítí opakování po najetí a exportuje sestavy do SVG, PNG a tisku.",
+      "readme": "Vizualizace **Seznam příjmení** předků přenesená z **[wikitree/wikitree-dynamic-tree](https://github.com/wikitree/wikitree-dynamic-tree)** (`views/surnames`, licence MIT).\n\n### Hlavní funkce\n\n- **Rozdělení na otcovu a matčinu stranu:** Každý řádek generace přehledně odděluje předky z otcovy a matčiny strany.\n- **Zvýraznění jedinečných příjmení:** Každé příjmení je při prvním výskytu tučné a zvětšené podle generace, opakování jsou zobrazena jemněji a neznámé lze volitelně označit jako `[?]`.\n- **Křížové zvýrazňování:** Najeďte na libovolné příjmení nebo štítek v souhrnu a zvýrazněte všechny jeho výskyty napříč generacemi.\n- **Export:** Čisté samostatné sestavy ve formátech **SVG**, **PNG** a HTML pro tisk.\n\nCelkový počet profilů počítá jedinečné osoby. Četnost příjmení počítá pozice, včetně opakujících se předků. Seskupují se pouze rodná nebo současná příjmení. Známá osoba bez příjmení se stále zobrazuje jako [?]."
+    },
+    "de": {
+      "title": "Nachnamenliste",
+      "description": "Matrix der Vorfahren-Nachnamen väterlicher- und mütterlicherseits, portiert aus wikitree/wikitree-dynamic-tree: zeigt Nachnamen nach Generation, hebt jeden eindeutigen Nachnamen beim ersten Auftreten hervor, markiert Wiederholungen beim Überfahren und exportiert SVG-, PNG- und Druckberichte.",
+      "readme": "Visualisierung **Nachnamenliste** der Vorfahren, portiert aus **[wikitree/wikitree-dynamic-tree](https://github.com/wikitree/wikitree-dynamic-tree)** (`views/surnames`, MIT-Lizenz).\n\n### Highlights\n\n- **Trennung väterlicherseits und mütterlicherseits:** Jede Generationszeile teilt die Vorfahren übersichtlich in Vater- und Mutterseite.\n- **Hervorhebung eindeutiger Nachnamen:** Jeder Nachname wird beim ersten Auftreten fett und nach Generation skaliert dargestellt; Wiederholungen erscheinen dezenter, mit optionalen `[?]`-Platzhaltern für Unbekannte.\n- **Interaktive Kreuzhervorhebung:** Fahren Sie über einen Nachnamen oder ein Zusammenfassungs-Tag, um jedes Vorkommen über alle Generationen hinweg hervorzuheben.\n- **Exporte:** Saubere, eigenständige **SVG**-, **PNG**- und druckbare HTML-Berichte.\n\nDie Profilsummen zählen einzelne Personen. Die Häufigkeit von Nachnamen zählt Positionen, einschließlich wiederholter Vorfahren. Es werden nur Geburts- oder aktuelle Nachnamen gruppiert. Eine bekannte Person ohne Nachnamen erscheint weiterhin als [?]."
+    },
+    "es": {
+      "title": "Lista de apellidos",
+      "description": "Matriz de apellidos de antepasados paternos y maternos portada desde wikitree/wikitree-dynamic-tree: muestra apellidos por generación, destaca cada apellido único en su primera aparición, resalta repeticiones al pasar el cursor y exporta informes en SVG, PNG e impresión.",
+      "readme": "Visualización **Lista de apellidos** de antepasados portada desde **[wikitree/wikitree-dynamic-tree](https://github.com/wikitree/wikitree-dynamic-tree)** (`views/surnames`, licencia MIT).\n\n### Funciones destacadas\n\n- **División paterna y materna:** Cada fila de generación separa con claridad a los antepasados del lado paterno y del lado materno.\n- **Énfasis en apellidos únicos:** Cada apellido se muestra en negrita y escalado según la generación en su primera aparición, con las repeticiones de forma sutil y marcadores opcionales `[?]` para desconocidos.\n- **Resaltado cruzado interactivo:** Pase el cursor sobre cualquier apellido o etiqueta del resumen para iluminar todas sus apariciones en todas las generaciones.\n- **Exportaciones:** Informes independientes y limpios en **SVG**, **PNG** y HTML imprimible.\n\nLos totales de perfiles cuentan personas distintas. Las frecuencias de apellidos cuentan posiciones, incluidos los antepasados repetidos. Solo se agrupan los apellidos de nacimiento o actuales. Una persona conocida sin apellido sigue apareciendo como [?]."
+    },
+    "fi": {
+      "title": "Sukunimiluettelo",
+      "description": "Isän- ja äidinpuoleisten esivanhempien sukunimimatriisi, portattu projektista wikitree/wikitree-dynamic-tree: näyttää sukunimet sukupolvittain, korostaa jokaisen uuden sukunimen sen ensiesiintymisessä, korostaa toistuvat nimet osoitettaessa ja vie SVG-, PNG- ja tulostusraportteja.",
+      "readme": "Esivanhempien **Sukunimiluettelo**-visualisointi, portattu projektista **[wikitree/wikitree-dynamic-tree](https://github.com/wikitree/wikitree-dynamic-tree)** (`views/surnames`, MIT-lisenssi).\n\n### Tärkeimmät ominaisuudet\n\n- **Jako isän ja äidin puoleen:** Kukin sukupolvirivi erottaa selkeästi isän- ja äidinpuoleiset esivanhemmat.\n- **Eri sukunimien korostus:** Kukin sukunimi lihavoidaan ja skaalataan sukupolven mukaan ensiesiintymisessään; toistot näytetään hillitymmin, ja tuntemattomille on valinnainen `[?]`-merkintä.\n- **Ristikorostus:** Vie osoitin minkä tahansa sukunimen tai yhteenvetomerkin päälle korostaaksesi kaikki esiintymät kaikissa sukupolvissa.\n- **Viennit:** Selkeät itsenäiset **SVG**-, **PNG**- ja tulostettavat HTML-raportit.\n\nProfiilien kokonaismäärä laskee eri henkilöt. Sukunimien esiintymistiheys laskee paikat, mukaan lukien toistuvat esivanhemmat. Vain syntymä- tai nykyiset sukunimet ryhmitellään. Tunnettu henkilö ilman sukunimeä näkyy edelleen merkintänä [?]."
+    },
+    "fr": {
+      "title": "Liste des patronymes",
+      "description": "Matrice des patronymes des ancêtres paternels et maternels portée depuis wikitree/wikitree-dynamic-tree : affiche les patronymes par génération, met en valeur chaque patronyme unique lors de sa première apparition, surligne les répétitions au survol et exporte des rapports SVG, PNG et impression.",
+      "readme": "Visualisation **Liste des patronymes** des ancêtres portée depuis **[wikitree/wikitree-dynamic-tree](https://github.com/wikitree/wikitree-dynamic-tree)** (`views/surnames`, licence MIT).\n\n### Points forts\n\n- **Séparation paternel et maternel :** Chaque ligne de génération distingue clairement les ancêtres du côté paternel et du côté maternel.\n- **Mise en valeur des patronymes uniques :** Chaque patronyme apparaît en gras et redimensionné selon la génération lors de sa première occurrence, les répétitions restent discrètes et les inconnus peuvent être affichés avec `[?]`.\n- **Surlignage croisé interactif :** Survolez un patronyme ou une étiquette du résumé pour illuminer toutes ses occurrences à travers les générations.\n- **Exports :** Rapports autonomes soignés en **SVG**, **PNG** et HTML imprimable.\n\nLe total des profils compte les personnes distinctes. Les fréquences des patronymes comptent les positions, y compris les ancêtres répétés. Seuls les noms de naissance ou actuels sont regroupés. Une personne connue sans patronyme apparaît toujours sous la forme [?]."
+    },
+    "hu": {
+      "title": "Vezetéknevek listája",
+      "description": "Az apai és anyai ági ősök vezetékneveinek mátrixa a wikitree/wikitree-dynamic-tree projektből: generációnként jeleníti meg a vezetékneveket, kiemeli az első előfordulásokat, rámutatáskor jelzi az ismétlődéseket, és SVG, PNG, valamint nyomtatható jelentéseket exportál.",
+      "readme": "Ősök **Vezetéknevek listája** megjelenítése a **[wikitree/wikitree-dynamic-tree](https://github.com/wikitree/wikitree-dynamic-tree)** projektből átvéve (`views/surnames`, MIT licenc).\n\n### Főbb jellemzők\n\n- **Apai és anyai ág szerinti bontás:** Minden generációs sor áttekinthetően elkülöníti az apai és az anyai ági ősöket.\n- **Egyedi vezetéknevek kiemelése:** Minden vezetéknév félkövér és generáció szerint méretezett az első előfordulásakor, az ismétlődések visszafogottabban jelennek meg, az ismeretlenek pedig opcionálisan `[?]` jelölést kapnak.\n- **Keresztkiemelés:** Vigye az egérmutatót bármely vezetéknévre vagy összefoglaló címkére az összes generáción belüli előfordulás kiemeléséhez.\n- **Exportálás:** Letisztult, önálló **SVG**, **PNG** és nyomtatható HTML jelentések.\n\nA profilösszesítők az eltérő személyeket számolják. A vezetéknevek gyakorisága a pozíciókat számolja, beleértve az ismétlődő ősöket is. Csak a születési vagy jelenlegi vezetéknevek kerülnek csoportosításra. A vezetéknév nélküli ismert személy továbbra is [?] jelöléssel jelenik meg."
+    },
+    "it": {
+      "title": "Elenco dei cognomi",
+      "description": "Matrice dei cognomi degli antenati paterni e materni portata da wikitree/wikitree-dynamic-tree: mostra i cognomi per generazione, evidenzia ogni cognome unico alla prima apparizione, mette in risalto le ripetizioni al passaggio del mouse ed esporta report in SVG, PNG e stampa.",
+      "readme": "Visualizzazione **Elenco dei cognomi** degli antenati portata da **[wikitree/wikitree-dynamic-tree](https://github.com/wikitree/wikitree-dynamic-tree)** (`views/surnames`, licenza MIT).\n\n### Funzionalità principali\n\n- **Divisione paterno e materno:** Ogni riga di generazione separa chiaramente gli antenati dal lato paterno e da quello materno.\n- **Evidenziazione dei cognomi unici:** Ogni cognome è in grassetto e ridimensionato per generazione alla prima apparizione, mentre le ripetizioni sono mostrate in modo più discreto con segnaposto opzionali `[?]` per gli sconosciuti.\n- **Evidenziazione incrociata interattiva:** Passa il mouse su un cognome o su un'etichetta di riepilogo per illuminare ogni occorrenza in tutte le generazioni.\n- **Esportazioni:** Report autonomi e puliti in **SVG**, **PNG** e HTML stampabile.\n\nI totali dei profili contano le persone distinte. Le frequenze dei cognomi contano le posizioni, inclusi gli antenati ripetuti. Vengono raggruppati solo i cognomi di nascita o attuali. Una persona nota senza cognome appare comunque come [?]."
+    },
+    "nl": {
+      "title": "Achternamenlijst",
+      "description": "Matrix van voorouderachternamen van vaders- en moederszijde, overgezet uit wikitree/wikitree-dynamic-tree: toont achternamen per generatie, benadrukt elke unieke achternaam bij het eerste voorkomen, markeert herhalingen bij aanwijzen en exporteert SVG-, PNG- en afdrukrapporten.",
+      "readme": "Visualisatie **Achternamenlijst** van voorouders, overgezet uit **[wikitree/wikitree-dynamic-tree](https://github.com/wikitree/wikitree-dynamic-tree)** (`views/surnames`, MIT-licentie).\n\n### Hoogtepunten\n\n- **Splitsing vaders- en moederszijde:** Elke generatierij scheidt voorouders van vaderszijde en moederszijde overzichtelijk van elkaar.\n- **Nadruk op unieke achternamen:** Elke achternaam wordt bij het eerste voorkomen vetgedrukt en per generatie geschaald; herhalingen worden subtieler getoond, met optionele `[?]`-aanduidingen voor onbekenden.\n- **Interactieve kruismarkering:** Beweeg over een achternaam of samenvattingslabel om elk voorkomen in alle generaties te markeren.\n- **Exports:** Nette, zelfstandige **SVG**-, **PNG**- en afdrukbare HTML-rapporten.\n\nProfiltotaaltellingen tellen afzonderlijke personen. Achternaamfrequenties tellen posities, inclusief herhaalde voorouders. Alleen geboorte- of huidige achternamen worden gegroepeerd. Een bekende persoon zonder achternaam verschijnt nog steeds als [?]."
+    },
+    "pl": {
+      "title": "Lista nazwisk",
+      "description": "Zestawienie nazwisk przodków ze strony ojca i matki przeniesione z wikitree/wikitree-dynamic-tree: wyświetla nazwiska według pokoleń, wyróżnia każde unikalne nazwisko przy pierwszym wystąpieniu, podświetla powtórzenia po najechaniu oraz eksportuje do SVG, PNG i druku.",
+      "readme": "Wizualizacja **Lista nazwisk** przodków przeniesiona z [wikitree/wikitree-dynamic-tree](https://github.com/wikitree/wikitree-dynamic-tree) (`views/surnames`, licencja MIT).\n\n### Najważniejsze funkcje\n\n- **Podział na linię ojca i matki:** Każdy wiersz pokolenia rozdziela przodków ze strony ojca i ze strony matki.\n- **Wyróżnienie unikalnych nazwisk:** Każde nazwisko jest pogrubione i powiększone przy pierwszym wystąpieniu, powtórzenia są wyświetlane subtelniej, a nieznanych przodków można oznaczać jako `[?]`.\n- **Podświetlanie między pokoleniami:** Najedź na dowolne nazwisko lub etykietę w podsumowaniu, aby podświetlić wszystkie jego wystąpienia; kliknij, aby zaznaczyć przodka, lub kliknij dwukrotnie, aby ustawić go jako osobę główną.\n- **Eksport:** Czyste raporty **SVG**, **PNG** oraz widoki gotowe do druku.\n\nLiczba profili oznacza różne osoby. Częstość nazwisk uwzględnia wszystkie pozycje, także powtórzonych przodków. Grupujemy tylko nazwiska rodowe lub obecne. Osoba bez nazwiska jest nadal widoczna jako [?]."
+    },
+    "pt": {
+      "title": "Lista de sobrenomes",
+      "description": "Matriz de sobrenomes de antepassados paternos e maternos portada de wikitree/wikitree-dynamic-tree: exibe sobrenomes por geração, destaca cada sobrenome único em sua primeira aparição, realça repetições ao passar o cursor e exporta relatórios em SVG, PNG e impressão.",
+      "readme": "Visualização **Lista de sobrenomes** de antepassados portada de **[wikitree/wikitree-dynamic-tree](https://github.com/wikitree/wikitree-dynamic-tree)** (`views/surnames`, licença MIT).\n\n### Destaques\n\n- **Divisão paterna e materna:** Cada linha de geração separa claramente os antepassados do lado paterno e do lado materno.\n- **Ênfase em sobrenomes únicos:** Cada sobrenome aparece em negrito e escalado por geração em sua primeira aparição, com repetições discretas e marcadores opcionais `[?]` para desconhecidos.\n- **Destaque cruzado interativo:** Passe o cursor sobre qualquer sobrenome ou etiqueta do resumo para iluminar todas as ocorrências em todas as gerações.\n- **Exportações:** Relatórios independentes e limpos em **SVG**, **PNG** e HTML imprimível.\n\nOs totais de perfis contam pessoas distintas. As frequências de sobrenomes contam posições, incluindo antepassados repetidos. Apenas sobrenomes de nascimento ou atuais são agrupados. Uma pessoa conhecida sem sobrenome continua aparecendo como [?]."
+    },
+    "ru": {
+      "title": "Список фамилий",
+      "description": "Матрица фамилий предков по отцовской и материнской линиям, перенесённая из wikitree/wikitree-dynamic-tree: отображает фамилии по поколениям, выделяет каждую уникальную фамилию при первом появлении, подсвечивает повторы при наведении и экспортирует отчёты в SVG, PNG и печать.",
+      "readme": "Визуализация **Список фамилий** предков, перенесённая из **[wikitree/wikitree-dynamic-tree](https://github.com/wikitree/wikitree-dynamic-tree)** (`views/surnames`, лицензия MIT).\n\n### Основные возможности\n\n- **Разделение по отцовской и материнской линиям:** Каждая строка поколения чётко разделяет предков со стороны отца и со стороны матери.\n- **Выделение уникальных фамилий:** Каждая фамилия выделяется жирным шрифтом и масштабируется по поколению при первом появлении; повторы отображаются сдержаннее, а неизвестных можно отмечать как `[?]`.\n- **Перекрёстная подсветка:** Наведите указатель на любую фамилию или метку в сводке, чтобы подсветить все её вхождения во всех поколениях.\n- **Экспорт:** Аккуратные автономные отчёты в форматах **SVG**, **PNG** и HTML для печати.\n\nИтоги профилей учитывают разных людей. Частота фамилий учитывает позиции, включая повторяющихся предков. Группируются только фамилии при рождении или текущие фамилии. Известный человек без фамилии по-прежнему отображается как [?]."
+    },
+    "sv": {
+      "title": "Efternamnslista",
+      "description": "Matris över anors efternamn på fädernet och mödernet, portad från wikitree/wikitree-dynamic-tree: visar efternamn per generation, framhäver varje unikt efternamn vid första förekomsten, markerar upprepningar vid hovring och exporterar rapporter till SVG, PNG och utskrift.",
+      "readme": "Visualisering **Efternamnslista** för anor, portad från **[wikitree/wikitree-dynamic-tree](https://github.com/wikitree/wikitree-dynamic-tree)** (`views/surnames`, MIT-licens).\n\n### Höjdpunkter\n\n- **Uppdelning på fädernet och mödernet:** Varje generationsrad skiljer tydligt på anor från faderns och moderns sida.\n- **Framhävning av unika efternamn:** Varje efternamn visas i fetstil och skalas efter generation vid första förekomsten, medan upprepningar visas mer diskret med valfria `[?]`-platshållare för okända.\n- **Interaktiv korsmarkering:** Hovra över valfritt efternamn eller sammanfattningsetikett för att lysa upp varje förekomst i alla generationer.\n- **Exporter:** Rena, fristående **SVG**-, **PNG**- och utskriftsbara HTML-rapporter.\n\nProfiltotaler räknar enskilda personer. Efternamnsfrekvenser räknar positioner, inklusive upprepade anor. Endast födelse- eller nuvarande efternamn grupperas. En känd person utan efternamn visas fortfarande som [?]."
+    },
+    "uk": {
+      "title": "Список прізвищ",
+      "description": "Матриця прізвищ предків за батьківською та материнською лініями, перенесена з wikitree/wikitree-dynamic-tree: відображає прізвища за поколіннями, виділяє кожне унікальне прізвище при першій появі, підсвічує повторення при наведенні та експортує звіти у SVG, PNG і друк.",
+      "readme": "Візуалізація **Список прізвищ** предків, перенесена з **[wikitree/wikitree-dynamic-tree](https://github.com/wikitree/wikitree-dynamic-tree)** (`views/surnames`, ліцензія MIT).\n\n### Основні можливості\n\n- **Поділ за батьківською та материнською лініями:** Кожен рядок покоління чітко розділяє предків із боку батька та з боку матері.\n- **Виділення унікальних прізвищ:** Кожне прізвище виділяється жирним і масштабується за поколінням при першій появі; повторення відображаються стриманіше, а невідомих можна позначати як `[?]`.\n- **Перехресне підсвічування:** Наведіть курсор на будь-яке прізвище чи мітку у зведенні, щоб підсвітити всі його входження в усіх поколіннях.\n- **Експорт:** Охайні автономні звіти у форматах **SVG**, **PNG** та HTML для друку.\n\nПідсумки профілів рахують окремих людей. Частота прізвищ рахує позиції, включно з повторюваними предками. Групуються лише прізвища при народженні або поточні прізвища. Відома особа без прізвища все одно відображається як [?]."
+    }
+  },
+  "version": "1.0.2",
+  "license": "MIT",
+  "repositoryUrl": "https://github.com/PeWu/wikitree-oaks",
+  "readme": "Ancestor **Surnames List** visualization ported from **[wikitree/wikitree-dynamic-tree](https://github.com/wikitree/wikitree-dynamic-tree)** (`views/surnames`, MIT license).\n\n### Highlights\n\n- **Paternal vs. Maternal split:** Each generation row cleanly divides father's-side and mother's-side ancestors.\n- **Unique surname emphasis:** Each surname is bolded and scaled by generation on its first appearance, with repeats shown subtly and optional `[?]` unknown placeholders.\n- **Interactive cross-highlighting:** Hover any surname or summary chip to illuminate every occurrence across all generations; click to select or double-click to re-root.\n- **Exports:** Clean standalone **SVG**, **PNG**, and printable HTML reports.\n\nProfile totals count distinct people. Surname frequencies count positions, including repeated ancestors. Only birth or current surnames are grouped. A known person without a surname still appears as [?].",
+  "changelog": [
+    {
+      "version": "1.0.2",
+      "date": "2027-01-01",
+      "changes": [
+        "Avoided false incomplete-data notices when requested ancestor generations load completely and only deeper generations lie beyond the requested depth."
+      ]
+    },
+    {
+      "version": "1.0.1",
+      "date": "2026-12-30",
+      "changes": [
+        "Standardized Polish root-person labels and interaction hints to match other OAKS plugins."
+      ]
+    },
+    {
+      "version": "1.0.0",
+      "date": "2026-12-27",
+      "changes": [
+        "Initial stable 1.0.0 release targeting `@oaksjs/plugin` 1.0.0 (pre-1.0.0 history is preserved in git)."
+      ]
+    }
+  ],
+  "releaseDate": "2027-01-01",
+  "bundleUrl": "https://pewu.github.io/wikitree-oaks/surnames-list-oaks/v1.0.2/plugin.js",
+  "sha256": "3805e35dac6fc38f4944df99d414a7f938c348571bd1dcb1661ab486781156c3"
+}
