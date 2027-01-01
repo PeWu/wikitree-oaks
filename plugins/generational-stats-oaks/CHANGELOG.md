@@ -1,5 +1,9 @@
 # Changelog
 
+## [1.0.2] - 2027-01-01
+
+- Fixed empty Children and Siblings columns (and false incomplete-data notices) on WikiTree profiles whose ancestors or descendants extend beyond the requested generation depth.
+
 ## [1.0.1] - 2026-12-30
 
 - Standardized Polish root-person action wording to match other OAKS plugins.

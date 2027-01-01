@@ -1,5 +1,9 @@
 # Changelog
 
+## [1.0.2] - 2027-01-01
+
+- Avoided false incomplete-data notices when requested descendant generations load completely and only deeper generations lie beyond the requested depth.
+
 ## [1.0.1] - 2026-12-30
 
 - Restored intended person-name link color inside matrix cells by removing a duplicate CSS override.
